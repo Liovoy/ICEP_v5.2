@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ICEP v5.2 · 智能控制实验平台</title>
+<style>
+:root{
+  --primary:#1e5a96; --primary-dark:#143f6b; --primary-light:#e8f1f8;
+  --accent:#e07b39; --accent-light:#fff2e8; --text:#1a2b3c; --muted:#5b6b7c;
+  --border:#d6e2ee; --bg:#f4f8fc; --card:#fff;
+  --good:#2e8b57; --bad:#c0392b; --warn:#d68910;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+header{background:linear-gradient(120deg,#143f6b,#1e5a96);color:#fff;padding:15px 28px;box-shadow:0 2px 8px rgba(20,63,107,.2)}
+header h1{margin:0;font-size:21px}
+header p{margin:4px 0 0;font-size:12px;opacity:.85}
+nav{display:flex;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--border);padding:0 20px}
+nav button{border:0;background:transparent;padding:12px 15px;cursor:pointer;font-size:13px;color:var(--muted);border-bottom:3px solid transparent;font-family:inherit}
+nav button:hover{color:var(--primary);background:var(--primary-light)}
+nav button.active{color:var(--primary);border-bottom-color:var(--accent);font-weight:600}
+main{padding:20px 24px 40px;max-width:1500px;margin:0 auto}
+section{display:none}section.active{display:block}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin:2px 0 14px}
+.sec-head h2{margin:0;font-size:18px;color:var(--primary-dark)}
+.sec-head span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:310px 1fr;gap:18px;align-items:start}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(30,90,150,.06)}
+.card h3{margin:0 0 12px;font-size:14px;color:var(--primary-dark);border-left:3px solid var(--accent);padding-left:8px}
+.field{margin-bottom:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.field input[type=number],.field input[type=text],.field select{width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;background:#fff}
+.field-row{display:flex;gap:8px}.field-row .field{flex:1}
+input[type=range]{width:100%;accent-color:var(--primary)}
+.val{font-weight:600;color:var(--accent);font-size:12px}
+button.btn{background:var(--primary);color:#fff;border:0;border-radius:6px;padding:9px 14px;cursor:pointer;font-size:13px;font-family:inherit;font-weight:600}
+button.btn:hover{background:var(--primary-dark)}
+button.btn.alt{background:var(--accent)}button.btn.alt:hover{background:#c9662a}
+button.btn.ghost{background:#fff;color:var(--primary);border:1px solid var(--primary)}
+button.btn.ghost:hover{background:var(--primary-light)}
+button.btn.sm{padding:6px 10px;font-size:12px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tfbox{background:var(--primary-light);border:1px solid var(--border);border-radius:8px;padding:11px;font-family:"Cambria Math","Times New Roman",serif;font-size:17px;text-align:center;color:var(--primary-dark);margin:8px 0}
+.hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin-top:12px}
+.metric{background:var(--primary-light);border-radius:8px;padding:9px;text-align:center;border:1px solid var(--border)}
+.metric .k{font-size:11px;color:var(--muted)}.metric .v{font-size:18px;font-weight:700;color:var(--primary-dark)}
+.metric .u{font-size:10px;color:var(--muted)}
+svg.plot{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--border);border-radius:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th,td{border:1px solid var(--border);padding:6px 8px;text-align:center}
+th{background:var(--primary-light);color:var(--primary-dark);font-weight:600}
+td.left{text-align:left}
+.note{background:var(--accent-light);border-left:3px solid var(--accent);padding:9px 12px;border-radius:0 6px 6px 0;font-size:12px;color:#7a4a20;margin:10px 0}
+.progress{height:9px;background:var(--primary-light);border-radius:5px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));width:0;transition:width .2s}
+.tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.tag.g{background:#e6f4ea;color:var(--good)}.tag.y{background:#fef5e7;color:var(--warn)}.tag.r{background:#fdecea;color:var(--bad)}
+.reflect{margin-top:12px}
+.reflect textarea{width:100%;min-height:58px;border:1px solid var(--border);border-radius:6px;padding:8px;font-family:inherit;font-size:12px;resize:vertical}
+.pcard{background:linear-gradient(135deg,#f8fbff,#eef5fc);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.pcard .sym{font-size:28px;font-weight:700;color:var(--accent)}
+.pcard .desc{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.pend-wrap{position:relative;background:linear-gradient(#fbfdff,#eef4fb);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+#m5 .grid{grid-template-columns:minmax(500px,.95fr) 1.05fr}
+#m5 .pend-wrap svg{width:100%;height:auto;display:block}
+@media(max-width:1100px){#m5 .grid{grid-template-columns:1fr}}
+.mode-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.mode-tab{padding:8px 14px;border:1px solid var(--border);border-radius:20px;background:#fff;cursor:pointer;font-size:12px;color:var(--muted)}
+.mode-tab.active{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600}
+.status-line{font-size:12px;padding:8px 12px;border-radius:6px;margin-top:8px;font-weight:600}
+.status-line.ok{background:#e6f4ea;color:var(--good)}.status-line.bad{background:#fdecea;color:var(--bad)}
+footer{text-align:center;font-size:11px;color:var(--muted);padding:16px;border-top:1px solid var(--border)}
+@media(max-width:960px){.grid,.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>智能控制实验平台 v5.2 <span style="font-size:12px;font-weight:400;opacity:.8">· 《控制工程基础》</span></h1>
+  <p>可视化交互实验 · 师生机三元协同 · 把繁算交给机器，把判断留给学生 · 全部计算在本地浏览器完成</p>
+</header>
+<nav>
+  <button class="active" data-t="m1">① 建模工坊</button>
+  <button data-t="m2">② 时域实验室</button>
+  <button data-t="m3">③ 频域实验室</button>
+  <button data-t="m4">④ 稳定性判据室</button>
+  <button data-t="m5">⑤ 倒立摆 PID 实验</button>
+  <button data-t="m6">⑥ 随堂测试</button>
+</nav>
+<main>
+
+<section id="m1" class="active">
+  <div class="sec-head"><h2>① 建模工坊</h2><span>对应大纲第二章「系统的数学模型」· 8 学时｜典型环节响应对照</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>典型环节 · 参数可调</h3>
+      <div class="field"><label>环节类型</label><select id="m1-type" onchange="renderM1()">
+        <option value="K">比例环节 K</option><option value="I">积分环节 K/s</option>
+        <option value="P" selected>惯性环节 K/(Ts+1)</option><option value="D">微分环节 Ks</option>
+        <option value="O">振荡环节 K/(T²s²+2ξTs+1)</option></select></div>
+      <div class="field-row">
+        <div class="field"><label>增益 K = <span class="val" id="m1-Kv">2</span></label><input type="range" id="m1-K" min="0.1" max="5" step="0.1" value="2" oninput="renderM1()"></div>
+        <div class="field"><label>时间常数 T = <span class="val" id="m1-Tv">1</span></label><input type="range" id="m1-T" min="0.1" max="3" step="0.1" value="1" oninput="renderM1()"></div>
+      </div>
+      <div class="field"><label>阻尼比 ξ = <span class="val" id="m1-xiv">0.5</span></label><input type="range" id="m1-xi" min="0.05" max="1.5" step="0.05" value="0.5" oninput="renderM1()"></div>
+      <div class="tfbox" id="m1-tf">—</div>
+      <div class="hint">拖动参数，右侧阶跃响应实时变化——"环节类型决定响应形状"一目了然。</div>
+    </div>
+    <div>
+      <div class="grid-2">
+        <div class="card"><h3>该环节的阶跃响应</h3><svg id="m1-chart" class="plot" viewBox="0 0 560 260"></svg>
+          <div class="hint" id="m1-shape">—</div></div>
+        <div class="card"><h3>典型环节响应对照</h3><svg id="m1-all" class="plot" viewBox="0 0 560 260"></svg>
+          <div class="legend"><span><i style="background:#1e5a96"></i>比例</span><span><i style="background:#e07b39"></i>积分</span><span><i style="background:#2e8b57"></i>惯性</span><span><i style="background:#8e44ad"></i>振荡</span></div></div>
+      </div>
+      <div class="reflect"><textarea id="ref-m1" placeholder="反思栏：改变 T 时，惯性环节的响应速度如何变化？为什么？"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section id="m2">
+  <div class="sec-head"><h2>② 时域实验室</h2><span>对应大纲第三章「时间响应分析」· 7 学时</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>二阶系统参数</h3>
+      <div class="field"><label>阻尼比 ξ = <span class="val" id="m2-xiv">0.50</span></label><input type="range" id="m2-xi" min="0.05" max="1.5" step="0.01" value="0.5" oninput="renderM2()"></div>
+      <div class="field"><label>自然频率 ωₙ = <span class="val" id="m2-wnv">2.00</span> rad/s</label><input type="range" id="m2-wn" min="0.2" max="6" step="0.1" value="2" oninput="renderM2()"></div>
+      <div class="field"><label>输入信号</label><select id="m2-input" onchange="renderM2()"><option value="step">单位阶跃</option><option value="impulse">单位脉冲</option></select></div>
+      <div class="tfbox" id="m2-tf">—</div>
+      <div class="note">学习任务：把 ξ 分别设为 0.3、0.707、1.0，记录超调与调节时间，回答"为什么工程常取 ξ≈0.707"。</div>
+    </div>
+    <div>
+      <div class="card"><h3>时间响应曲线（拖动参数实时更新）</h3><svg id="m2-chart" class="plot" viewBox="0 0 700 330"></svg>
+        <div class="legend"><span><i style="background:#1e5a96"></i>系统响应</span><span><i style="background:#e07b39"></i>稳态值</span><span><i style="background:#2e8b57"></i>±2% 误差带</span></div></div>
+      <div class="card" style="margin-top:16px"><h3>时域性能指标（自动计算）</h3><div class="metrics" id="m2-metrics"></div></div>
+      <div class="reflect"><textarea id="ref-m2" placeholder="反思栏：改变 ξ 时，超调量与调节时间的变化方向一致吗？为什么？"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section id="m3">
+  <div class="sec-head"><h2>③ 频域实验室</h2><span>对应大纲第四章「频率特性分析」· 8 学时</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>开环传递函数 G(s)H(s)</h3>
+      <div class="field"><label>分子系数</label><input type="text" id="m3-num" value="1" oninput="renderM3()"></div>
+      <div class="field"><label>分母系数</label><input type="text" id="m3-den" value="1,3,2,0" oninput="renderM3()"></div>
+      <div class="field"><label>开环增益 K = <span class="val" id="m3-Kv">1.0</span></label><input type="range" id="m3-K" min="0.1" max="8" step="0.1" value="1" oninput="renderM3()"></div>
+      <div class="tfbox" id="m3-tf" style="font-size:15px">—</div>
+      <div class="hint">拖动 K，观察 Bode 图上增益穿越点移动、相位裕度变化，以及右下角闭环阶跃响应的同步变化。</div>
+      <div class="note">大纲要求：熟悉 Nyquist 图与 Bode 图绘制；掌握频域指标与时域指标之间的关系。</div>
+    </div>
+    <div>
+      <div class="grid-2">
+        <div class="card"><h3>Bode 图（标出裕度）</h3><svg id="m3-bode" class="plot" viewBox="0 0 560 370"></svg></div>
+        <div class="card"><h3>Nyquist 图（正频率轨迹）</h3><svg id="m3-nyq" class="plot" viewBox="0 0 560 370"></svg></div>
+      </div>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card"><h3>频域特征量</h3><div class="metrics" id="m3-metrics"></div></div>
+        <div class="card"><h3>时频联动：对应闭环阶跃响应</h3><svg id="m3-step" class="plot" viewBox="0 0 560 200"></svg>
+          <div class="hint" id="m3-link">—</div></div>
+      </div>
+      <div class="reflect"><textarea id="ref-m3" placeholder="反思栏：相位裕度变小时，闭环超调量如何变化？试从 Bode 图解释。"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section id="m4">
+  <div class="sec-head"><h2>④ 稳定性判据室</h2><span>对应大纲第五章「系统的稳定性」· 7 学时</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>特征多项式输入</h3>
+      <div class="field"><label>特征方程系数（降幂）</label><input type="text" id="m4-coef" value="1,3,3,2" oninput="renderM4()"></div>
+      <div class="btn-row">
+        <button class="btn sm" onclick="setCoef('1,6,11,6')">稳定示例</button>
+        <button class="btn sm ghost" onclick="setCoef('1,1,0,1')">不稳定示例</button>
+        <button class="btn sm ghost" onclick="setCoef('1,2,2,1')">临界示例</button>
+      </div>
+      <div class="tfbox" id="m4-result" style="font-size:15px">—</div>
+      <div class="note">Routh 判据：首列符号变化次数 = 右半 s 平面根的个数。全部为正才稳定。</div>
+      <h3 style="margin-top:16px">Routh 表</h3><div id="m4-table"></div>
+    </div>
+    <div>
+      <div class="card"><h3>s 平面极点分布（可视化稳定域）</h3><svg id="m4-pole" class="plot" viewBox="0 0 700 420"></svg>
+        <div class="legend"><span><i style="background:#2e8b57"></i>左半平面（稳定域）</span><span><i style="background:#c0392b"></i>右半平面（不稳定域）</span></div></div>
+      <div class="card" style="margin-top:16px"><h3>首列符号变化</h3><svg id="m4-chart" class="plot" viewBox="0 0 700 200"></svg></div>
+      <div class="reflect"><textarea id="ref-m4" placeholder="反思栏：极点离虚轴越远，系统响应越快还是越慢？从图上验证。"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section id="m5">
+  <div class="sec-head"><h2>⑤ 倒立摆 PID 实验</h2><span>对应大纲第六章「性能指标与校正」· 8 学时 · 核心 AI 模块</span></div>
+  <div class="mode-tabs">
+    <div class="mode-tab active" onclick="setMode('intro',this)">先看现象</div>
+    <div class="mode-tab" onclick="setMode('p',this)">实验一：只用 P</div>
+    <div class="mode-tab" onclick="setMode('pi',this)">实验二：P + I（无 D）</div>
+    <div class="mode-tab" onclick="setMode('pid',this)">实验三：完整 PID</div>
+    <div class="mode-tab" onclick="setMode('kifail',this)">实验四：Kᵢ 过大</div>
+    <div class="mode-tab" onclick="setMode('ai',this)">AI 智能整定</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>倒立摆实时仿真</h3>
+      <div class="pend-wrap"><svg id="m5-pend" viewBox="0 0 640 340"></svg></div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn sm ghost" onclick="resetPlay()">↺ 重播</button>
+        <button class="btn sm ghost" onclick="setSpeed(0.5)">0.5×</button>
+        <button class="btn sm ghost" onclick="setSpeed(1)">1×</button>
+        <button class="btn sm ghost" onclick="setSpeed(2)">2×</button>
+      </div>
+      <div class="hint">动画自动演示，无需点击播放；拖动下方 PID 滑块，摆杆运动过程会即时随之改变。初始扰动 θ₀ = 11.5°（模拟一阵风）。</div>
+      <h3 style="margin-top:16px">PID 参数</h3>
+      <div class="field"><label>Kₚ 比例 = <span class="val" id="m5-kpv">0.0</span> <span style="color:#c0392b">（需 &gt; g=9.81 才可能稳定）</span></label><input type="range" id="m5-kp" min="0" max="40" step="0.5" value="0" oninput="onPidChange()"></div>
+      <div class="field"><label>Kᵢ 积分 = <span class="val" id="m5-kiv">0.0</span></label><input type="range" id="m5-ki" min="0" max="20" step="0.5" value="0" oninput="onPidChange()"></div>
+      <div class="field"><label>K_d 微分 = <span class="val" id="m5-kdv">0.0</span></label><input type="range" id="m5-kd" min="0" max="20" step="0.5" value="0" oninput="onPidChange()"></div>
+      <div class="field"><label>恒定侧风扰动 d = <span class="val" id="m5-distv">0.0</span> rad/s²（检验积分作用）</label><input type="range" id="m5-dist" min="0" max="3" step="0.1" value="0" oninput="onPidChange()"></div>
+      <div id="m5-stability" class="status-line">—</div>
+      <div id="m5-modehint"></div>
+      <button class="btn alt" id="m5-gabtn" onclick="gaTuneAndRender(this)" style="margin-top:10px">▶ AI 自动整定 PID</button>
+      <div class="progress"><i id="m5-prog"></i></div>
+      <div class="hint" id="m5-gastatus">遗传算法：30 个候选 × 40 代，目标为摆角快速回正且超调最小。</div>
+    </div>
+    <div>
+      <div class="grid-2">
+        <div class="pcard"><div class="sym">P</div><div class="desc"><b>比例</b>：按当前偏差施力。Kₚ 不够大，重力占上风，摆必倒；够大则产生回复力。</div></div>
+        <div class="pcard"><div class="sym">I</div><div class="desc"><b>积分</b>：累积历史偏差。消除恒定扰动造成的稳态偏角，但过大会拖慢系统甚至失稳。</div></div>
+        <div class="pcard"><div class="sym">D</div><div class="desc"><b>微分</b>：按偏差变化趋势施力。提供阻尼、抑制振荡，是倒立摆稳定的关键。</div></div>
+        <div class="pcard"><div class="sym" style="font-size:18px">Routh</div><div class="desc">稳定条件：<br><b>Kᵢ &lt; K_d (Kₚ − g) / l</b><br>拖动滑块，实时判定。</div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>摆角 θ(t) 响应曲线</h3><svg id="m5-chart" class="plot" viewBox="0 0 700 260"></svg>
+        <div class="legend"><span><i style="background:#1e5a96"></i>摆角 θ</span><span><i style="background:#c0392b"></i>倾倒阈值 ±90°</span></div></div>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card"><h3>控制量 u(t) 与小车动作</h3><svg id="m5-u" class="plot" viewBox="0 0 560 220"></svg></div>
+        <div class="card"><h3>性能对比</h3><div id="m5-compare"></div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>AI 搜索过程（可解释性）</h3><svg id="m5-ga" class="plot" viewBox="0 0 700 180"></svg></div>
+      <div class="note"><b>思政讨论题：</b>若 AI 整定结果回正最快，但控制量冲击很大、执行器易饱和——工程上你会采纳吗？<b>AI 结果仅供参照，最终方案需你论证。</b></div>
+      <div class="reflect"><textarea id="ref-m5" placeholder="反思栏：只用 P 时摆为什么立不稳？加上 D 后发生了什么？I 的作用在什么情况下才显现？"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section id="m6">
+  <div class="sec-head"><h2>⑥ 随堂测试</h2><span>自评 40% + 测试 60% · 100 道题库随机抽 10 题 · 每次进入重新生成</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>第一步 · 自评与测试</h3>
+      <div class="btn-row">
+        <button class="btn ghost" id="btn-self" onclick="startSelf()">① 开始自评</button>
+        <button class="btn ghost" id="btn-test" onclick="startTest()">② 开始测试</button>
+      </div>
+      <div id="m6-self"></div>
+      <div id="m6-quiz"></div>
+      <div class="hint">流程：先自评（五维各打 0–100 分），再测试（从 100 题库随机抽 10 题，每维 2 题）。两项完成后自动合成成绩。</div>
+    </div>
+    <div>
+      <div class="grid-2">
+        <div class="card"><h3>五维能力雷达图</h3><svg id="m6-radar" class="plot" viewBox="0 0 400 340"></svg></div>
+        <div class="card"><h3>各维度综合得分</h3><svg id="m6-chart" class="plot" viewBox="0 0 400 340"></svg></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>智能评价单</h3><div id="m6-report"><div class="hint">完成自评与测试后，这里将生成综合成绩、五维画像、薄弱维度诊断与针对性学习建议。</div></div></div>
+      <div class="note"><b>成绩构成：</b>每维综合分 = 自评×40% + 测试×60%，总分为五维平均。四档标准：优秀 90-100 / 良好 70-89 / 合格 60-69 / 不合格 &lt;60。</div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>智能控制实验平台 · 《控制工程基础》教学创新 · 全部计算在本地浏览器完成，数据不上传</footer>
+
+<script>
+/* ============ 复数与多项式 ============ */
+const C=(re,im)=>({re:re||0,im:im||0});
+function cAdd(a,b){return C(a.re+b.re,a.im+b.im)}
+function cSub(a,b){return C(a.re-b.re,a.im-b.im)}
+function cMul(a,b){return C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re)}
+function cDiv(a,b){const d=b.re*b.re+b.im*b.im;return d<1e-15?C(0,0):C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)}
+function cAbs(a){return Math.sqrt(a.re*a.re+a.im*a.im)}
+function polyEval(c,s){let r=C(c[0],0);for(let i=1;i<c.length;i++)r=cAdd(cMul(r,s),C(c[i],0));return r}
+function polyMul(a,b){const r=new Array(a.length+b.length-1).fill(0);for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++)r[i+j]+=a[i]*b[j];return r}
+function polyAdd(a,b){const n=Math.max(a.length,b.length),r=new Array(n).fill(0);for(let i=0;i<a.length;i++)r[n-a.length+i]+=a[i];for(let i=0;i<b.length;i++)r[n-b.length+i]+=b[i];return r}
+function parseCoef(s){return s.split(/[,，\s]+/).map(x=>parseFloat(x)).filter(x=>!isNaN(x))}
+function sup(n){const m={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵'};return String(n).split('').map(d=>m[d]||d).join('')}
+function polyPretty(c){const t=[];const n=c.length-1;for(let i=0;i<c.length;i++){const v=c[i];if(Math.abs(v)<1e-9)continue;const p=n-i;let s='';if(p===0)s=Math.abs(v).toFixed(2).replace(/\.00$/,'');else if(p===1)s=(Math.abs(v)===1?'':Math.abs(v).toFixed(2).replace(/\.00$/,''))+'s';else s=(Math.abs(v)===1?'':Math.abs(v).toFixed(2).replace(/\.00$/,''))+'s'+sup(p);t.push((v<0?(t.length?'- ':'-'):(t.length?'+ ':''))+s)}return t.length?t.join(' '):'0'}
+function tfText(tf){return polyPretty(tf.num)+' / '+polyPretty(tf.den)}
+function polyRoots(coef){
+  const n=coef.length-1;if(n<1)return[];
+  const a=coef.map(v=>v/coef[0]);let roots=[];
+  for(let k=0;k<n;k++)roots.push(C(Math.cos(2*Math.PI*k/n+0.3)*1.1,Math.sin(2*Math.PI*k/n+0.3)*1.1));
+  for(let it=0;it<300;it++){let md=0;for(let i=0;i<n;i++){const p=polyEval(a,roots[i]);let d=C(1,0);for(let j=0;j<n;j++)if(j!==i)d=cMul(d,cSub(roots[i],roots[j]));if(cAbs(d)<1e-12)continue;const dl=cDiv(p,d);roots[i]=cSub(roots[i],dl);md=Math.max(md,cAbs(dl))}if(md<1e-11)break}
+  return roots;
+}
+/* ============ 通用时域仿真 ============ */
+function simulate(tf,tEnd,N,mode){
+  const den=tf.den,num=tf.num,a0=den[0]||1;
+  const a=den.map(v=>v/a0),b=num.map(v=>v/a0),n=a.length-1;
+  if(n<1){const t=[],y=[],dt=tEnd/N;for(let i=0;i<=N;i++){t.push(i*dt);y.push(b[0]||0)}return{t,y}}
+  if(mode==='impulse'){const st=simulate(tf,tEnd,N,'step'),dy=[],dt=tEnd/N;for(let i=0;i<st.y.length;i++)dy.push(i===0?0:(st.y[i]-st.y[i-1])/dt);return{t:st.t,y:dy}}
+  const Cv=new Array(n).fill(0),m=b.length-1;for(let i=0;i<=m&&i<n;i++)Cv[i]=b[m-i];
+  function deriv(x,u){const dx=new Array(n);for(let i=0;i<n-1;i++)dx[i]=x[i+1];let s=u;for(let j=0;j<n;j++)s+=(-a[n-j])*x[j];dx[n-1]=s;return dx}
+  function out(x){let s=0;for(let j=0;j<n;j++)s+=Cv[j]*x[j];return s}
+  let x=new Array(n).fill(0);const dt=tEnd/N,t=[],y=[];
+  for(let i=0;i<=N;i++){t.push(i*dt);y.push(out(x));const k1=deriv(x,1),x2=x.map((v,j)=>v+k1[j]*dt/2),k2=deriv(x2,1),x3=x.map((v,j)=>v+k2[j]*dt/2),k3=deriv(x3,1),x4=x.map((v,j)=>v+k3[j]*dt),k4=deriv(x4,1);x=x.map((v,j)=>v+dt/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]));for(let j=0;j<n;j++)if(!isFinite(x[j])||Math.abs(x[j])>1e8)x[j]=0}
+  return{t,y};
+}
+function calcMetrics(t,y){const N=y.length,tail=y.slice(-Math.max(5,Math.floor(N*.05)));const yss=tail.reduce((p,q)=>p+q,0)/tail.length;let mx=-Infinity,tp=t[0];for(let i=0;i<N;i++)if(y[i]>mx){mx=y[i];tp=t[i]}const os=Math.abs(yss)>1e-6?Math.max(0,(mx-yss)/yss*100):0;let tr=t[N-1];for(let i=0;i<N;i++)if(y[i]>=yss*.9){tr=t[i];break}let ts=0;const bd=Math.abs(yss)*.02+.001;for(let i=N-1;i>=0;i--)if(Math.abs(y[i]-yss)>bd){ts=t[i];break}return{yss,mx,tp,os,tr,ts,ess:Math.abs(1-yss)}}
+/* ============ 频域 ============ */
+function freqResp(tf,w){return cDiv(polyEval(tf.num,C(0,w)),polyEval(tf.den,C(0,w)))}
+function freqData(tf, wmin, wmax, intervals) {
+  const w = [], mag = [], phase = [];
+  const start = Math.log10(wmin), span = Math.log10(wmax) - start;
+  for (let i = 0; i <= intervals; i++) {
+    const frequency = 10 ** (start + span * i / intervals);
+    const response = freqResp(tf, frequency);
+    let degrees = Math.atan2(response.im, response.re) * 180 / Math.PI;
+    if (i > 0) degrees += 360 * Math.round((phase[i - 1] - degrees) / 360);
+    w.push(frequency);
+    mag.push(20 * Math.log10(Math.max(cAbs(response), 1e-12)));
+    phase.push(degrees);
+  }
+  return {w, mag, phase};
+}
+function margins(tf) {
+  const {w, mag, phase} = freqData(tf, 0.001, 1000, 2000);
+  let gc = null, pm = null, pc = null, gmdb = null;
+  const interpolate = (a, b, t) => a + (b - a) * t;
+  const crossing = (a, b, target) => (
+    a !== b && (a - target) * (b - target) <= 0 ? (target - a) / (b - a) : null
+  );
+  for (let i = 1; i < w.length; i++) {
+    const frequency = t => Math.exp(interpolate(Math.log(w[i - 1]), Math.log(w[i]), t));
+    if (gc === null) {
+      const t = crossing(mag[i - 1], mag[i], 0);
+      if (t !== null) {
+        gc = frequency(t);
+        pm = 180 + interpolate(phase[i - 1], phase[i], t);
+      }
+    }
+    const low = Math.min(phase[i - 1], phase[i]), high = Math.max(phase[i - 1], phase[i]);
+    for (let k = Math.ceil((low + 180) / 360); -180 + 360 * k <= high; k++) {
+      const t = crossing(phase[i - 1], phase[i], -180 + 360 * k);
+      if (t === null) continue;
+      const candidate = -interpolate(mag[i - 1], mag[i], t);
+      if (gmdb === null || Math.abs(candidate) < Math.abs(gmdb)) {
+        pc = frequency(t);
+        gmdb = candidate;
+      }
+    }
+  }
+  return {gc, pm, pc, gm: gmdb === null ? null : 10 ** (gmdb / 20), gmdb};
+}
+/* ============ Routh ============ */
+function routh(coef) {
+  const n = coef.length - 1, cols = Math.ceil(coef.length / 2);
+  const rows = Array.from({length: n + 1}, () => Array(cols).fill(0));
+  const scale = coef[0];
+  coef.forEach((value, i) => { rows[i % 2][Math.floor(i / 2)] = value / scale; });
+  const tolerance = 1e-12, epsilon = 1e-8;
+  let auxiliary = false;
+  for (let i = 1; i <= n; i++) {
+    const prev = rows[i - 1], row = rows[i];
+    if (i >= 2) {
+      const older = rows[i - 2];
+      for (let j = 0; j < cols - 1; j++) {
+        row[j] = older[j + 1] - (older[0] / prev[0]) * prev[j + 1];
+      }
+    }
+    const norm = Math.max(...row.map(Math.abs));
+    if (norm < tolerance) {
+      auxiliary = true;
+      for (let j = 0; j < cols; j++) {
+        row[j] = prev[j] * Math.max(0, n - i + 1 - 2 * j);
+      }
+    } else if (Math.abs(row[0]) <= tolerance * norm) {
+      row[0] = epsilon * norm;
+    }
+  }
+  const first = rows.map(row => row[0]);
+  const changes = first.slice(1).filter((value, i) => Math.sign(value) !== Math.sign(first[i])).length;
+  return {rows, first, changes, stable: changes === 0 && !auxiliary, marginal: changes === 0 && auxiliary};
+}
+/* ============ 通用绘图 ============ */
+function drawPlot(id,series,opt){
+  const svg=document.getElementById(id);if(!svg)return;
+  const W=opt.w||700,H=opt.h||300,m={l:56,r:16,t:16,b:36},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  let xs=[],ys=[];series.forEach(s=>s.x.forEach((v,i)=>{xs.push(v);ys.push(s.y[i])}));
+  let xmin=opt.xmin!==undefined?opt.xmin:Math.min.apply(null,xs),xmax=opt.xmax!==undefined?opt.xmax:Math.max.apply(null,xs);
+  let ymin=opt.ymin!==undefined?opt.ymin:Math.min.apply(null,ys),ymax=opt.ymax!==undefined?opt.ymax:Math.max.apply(null,ys);
+  if(!isFinite(xmin)||!isFinite(xmax)){xmin=0;xmax=1}
+  if(xmin===xmax){xmin-=1;xmax+=1}
+  if(ymax-ymin<1e-6){ymax=ymin+1;ymin-=1}
+  const xlog=opt.xlog,lx=Math.log10(Math.max(xmin,1e-9)),rx=Math.log10(Math.max(xmax,1e-8));
+  const X=v=>m.l+((xlog?(Math.log10(Math.max(v,1e-9))-lx)/(rx-lx):(v-xmin)/(xmax-xmin)))*pw;
+  const Y=v=>m.t+ph-(v-ymin)/(ymax-ymin)*ph;
+  let o='<rect width="'+W+'" height="'+H+'" fill="#fff"/>';
+  for(let i=0;i<=5;i++){const yy=m.t+ph*i/5;o+='<line x1="'+m.l+'" y1="'+yy+'" x2="'+(W-m.r)+'" y2="'+yy+'" stroke="#e8eef5"/><text x="'+(m.l-5)+'" y="'+(yy+4)+'" text-anchor="end" font-size="10" fill="#5b6b7c">'+(ymax-(ymax-ymin)*i/5).toFixed(opt.yDigits ?? 1)+'</text>'}
+  if(opt.xTicks){opt.xTicks.forEach(val=>{const xx=X(val);o+='<line x1="'+xx+'" y1="'+m.t+'" x2="'+xx+'" y2="'+(m.t+ph)+'" stroke="#e8eef5"/><text x="'+xx+'" y="'+(m.t+ph+16)+'" text-anchor="middle" font-size="10" fill="#5b6b7c">'+val.toFixed(opt.xDigits ?? 0)+'</text>';});}else{for(let i=0;i<=6;i++){const xx=m.l+pw*i/6;o+='<line x1="'+xx+'" y1="'+m.t+'" x2="'+xx+'" y2="'+(m.t+ph)+'" stroke="#e8eef5"/>';const val=xlog?Math.pow(10,lx+(rx-lx)*i/6):xmin+(xmax-xmin)*i/6;o+='<text x="'+xx+'" y="'+(m.t+ph+16)+'" text-anchor="middle" font-size="10" fill="#5b6b7c">'+(xlog?val.toPrecision(2):val.toFixed(opt.xDigits ?? 1))+'</text>'}}
+  if(opt.hlines)opt.hlines.forEach(h=>{o+='<line x1="'+m.l+'" y1="'+Y(h.y)+'" x2="'+(W-m.r)+'" y2="'+Y(h.y)+'" stroke="'+h.color+'" stroke-width="1.3" stroke-dasharray="5 4"/>'});
+  if(opt.vlines)opt.vlines.forEach(v=>{o+='<line x1="'+X(v.x)+'" y1="'+m.t+'" x2="'+X(v.x)+'" y2="'+(m.t+ph)+'" stroke="'+v.color+'" stroke-width="1.3" stroke-dasharray="5 4"/>'});
+  series.forEach(s=>{let d='';s.x.forEach((v,i)=>{if(isFinite(s.y[i]))d+=(i?'L':'M')+X(v).toFixed(1)+','+Y(s.y[i]).toFixed(1)+' '});o+='<path d="'+d+'" fill="none" stroke="'+(s.color||'#1e5a96')+'" stroke-width="'+(s.width||2)+'"'+(s.dash?' stroke-dasharray="6 4"':'')+'/>'});
+  o+='<text x="'+(m.l+pw/2)+'" y="'+(H-3)+'" text-anchor="middle" font-size="10" fill="#5b6b7c">'+(opt.xLabel||'')+'</text>';
+  o+='<text x="12" y="'+(m.t+ph/2)+'" font-size="10" fill="#5b6b7c" transform="rotate(-90 12 '+(m.t+ph/2)+')" text-anchor="middle">'+(opt.yLabel||'')+'</text>';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=o;
+}
+function metricHtml(items){return items.map(x=>'<div class="metric"><div class="k">'+x.k+'</div><div class="v">'+x.v+'</div><div class="u">'+(x.u||'')+'</div></div>').join('')}
+
+/* ============ 模块1 建模工坊 ============ */
+function renderM1(){
+  const K=parseFloat(document.getElementById('m1-K').value),T=parseFloat(document.getElementById('m1-T').value),xi=parseFloat(document.getElementById('m1-xi').value),type=document.getElementById('m1-type').value;
+  document.getElementById('m1-Kv').textContent=K.toFixed(1);document.getElementById('m1-Tv').textContent=T.toFixed(1);document.getElementById('m1-xiv').textContent=xi.toFixed(2);
+  let tf,shape='';
+  switch(type){
+    case'K':tf={num:[K],den:[1]};shape='比例：输出与输入成固定比例，无惯性地即时响应。';break;
+    case'I':tf={num:[K],den:[1,0]};shape='积分：阶跃下输出线性增长，具有累积特性。';break;
+    case'P':tf={num:[K],den:[T,1]};shape='惯性：单调指数上升，T 越大响应越慢，稳态值为 K。';break;
+    case'D':tf={num:[K,0],den:[1]};shape='微分：仅在输入变化的瞬间有输出，稳态为零。';break;
+    case'O':tf={num:[K],den:[T*T,2*xi*T,1]};shape='振荡：ξ<1 时衰减振荡，ξ 越小振荡越剧烈。';break;
+  }
+  document.getElementById('m1-tf').textContent='G(s) = '+tfText(tf);
+  document.getElementById('m1-shape').textContent=shape;
+  const r=simulate(tf,10,400,'step');
+  drawPlot('m1-chart',[{x:r.t,y:r.y,color:'#1e5a96',width:2.5}],{w:560,h:260,xLabel:'时间 t (s)',yLabel:'输出',xmin:0,xmax:10});
+  const series=[
+    {x:r.t,y:r.t.map(()=>K),color:'#1e5a96',width:1.5},
+    {x:r.t,y:r.t.map(v=>K*v),color:'#e07b39',width:1.5},
+    {x:r.t,y:simulate({num:[K],den:[T,1]},10,400,'step').y,color:'#2e8b57',width:2},
+    {x:r.t,y:simulate({num:[K],den:[T*T,2*0.25*T,1]},10,400,'step').y,color:'#8e44ad',width:1.8}
+  ];
+  drawPlot('m1-all',series,{w:560,h:260,xLabel:'时间 t (s)',yLabel:'输出',xmin:0,xmax:10,ymin:-0.2,ymax:Math.max(K*3,K+1)});
+}
+/* ============ 模块2 时域 ============ */
+function renderM2(){
+  const xi=parseFloat(document.getElementById('m2-xi').value),wn=parseFloat(document.getElementById('m2-wn').value);
+  document.getElementById('m2-xiv').textContent=xi.toFixed(2);document.getElementById('m2-wnv').textContent=wn.toFixed(2);
+  const tf={num:[wn*wn],den:[1,2*xi*wn,wn*wn]};document.getElementById('m2-tf').textContent='G(s) = '+tfText(tf);
+  const mode=document.getElementById('m2-input').value,r=simulate(tf,8,500,mode),met=calcMetrics(r.t,r.y);
+  const band=Math.abs(met.yss)*.02+.001;
+  drawPlot('m2-chart',[{x:r.t,y:r.y,color:'#1e5a96',width:2.5},{x:r.t,y:r.t.map(()=>met.yss+band),color:'#2e8b57',width:1,dash:true},{x:r.t,y:r.t.map(()=>met.yss-band),color:'#2e8b57',width:1,dash:true},{x:r.t,y:r.t.map(()=>met.yss),color:'#e07b39',width:1.5,dash:true}],{xLabel:'时间 t (s)',yLabel:'输出 c(t)',xmin:0,xmax:8,h:330});
+  document.getElementById('m2-metrics').innerHTML=metricHtml([{k:'上升时间 tᵣ',v:met.tr.toFixed(2),u:'s'},{k:'峰值时间 tₚ',v:met.tp.toFixed(2),u:'s'},{k:'超调量 σ%',v:met.os.toFixed(1),u:'%'},{k:'调节时间 tₛ',v:met.ts.toFixed(2),u:'s'},{k:'稳态值',v:met.yss.toFixed(3),u:''},{k:'稳态误差',v:met.ess.toFixed(3),u:''}]);
+}
+/* ============ 模块3 频域 ============ */
+function drawBode(d,marg){
+  const svg=document.getElementById('m3-bode'),W=560,H=370,m={l:52,r:14,t:14,b:34},pw=W-m.l-m.r,topH=155,botTop=192,botH=H-botTop-34;
+  const lx=Math.log10(.01),rx=Math.log10(100),X=w=>m.l+(Math.log10(Math.max(w,.01))-lx)/(rx-lx)*pw;
+  let ymin=Math.floor(Math.min.apply(null,d.mag)/20)*20,ymax=Math.ceil(Math.max.apply(null,d.mag)/20)*20;if(ymax-ymin<20)ymax=ymin+20;
+  const phaseMin=Math.min(-180,60*Math.floor(Math.min(...d.phase)/60));
+  const phaseMax=Math.max(0,60*Math.ceil(Math.max(...d.phase)/60));
+  const Ym=v=>m.t+topH-(v-ymin)/(ymax-ymin)*topH,Yp=v=>botTop+botH-(v-phaseMin)/(phaseMax-phaseMin)*botH;
+  let o='<rect width="'+W+'" height="'+H+'" fill="#fff"/>';
+  for(let i=0;i<=5;i++){const y=m.t+topH*i/5;o+='<line x1="'+m.l+'" y1="'+y+'" x2="'+(W-m.r)+'" y2="'+y+'" stroke="#e8eef5"/><text x="'+(m.l-4)+'" y="'+(y+4)+'" text-anchor="end" font-size="9" fill="#5b6b7c">'+(ymax-(ymax-ymin)*i/5).toFixed(0)+'</text>';const y2=botTop+botH*i/5;o+='<line x1="'+m.l+'" y1="'+y2+'" x2="'+(W-m.r)+'" y2="'+y2+'" stroke="#e8eef5"/><text x="'+(m.l-4)+'" y="'+(y2+4)+'" text-anchor="end" font-size="9" fill="#5b6b7c">'+(phaseMax-(phaseMax-phaseMin)*i/5).toFixed(0)+'°</text>'}
+  [.01,.1,1,10,100].forEach(w=>{const x=X(w);o+='<line x1="'+x+'" y1="'+m.t+'" x2="'+x+'" y2="'+(botTop+botH)+'" stroke="#e8eef5"/><text x="'+x+'" y="'+(H-14)+'" text-anchor="middle" font-size="9" fill="#5b6b7c">'+w+'</text>'});
+  o+='<line x1="'+m.l+'" y1="'+Ym(0)+'" x2="'+(W-m.r)+'" y2="'+Ym(0)+'" stroke="#c0392b" stroke-dasharray="4 4"/>';
+  if(marg.gc && marg.gc>=.01 && marg.gc<=100){o+='<line x1="'+X(marg.gc)+'" y1="'+m.t+'" x2="'+X(marg.gc)+'" y2="'+(botTop+botH)+'" stroke="#2e8b57" stroke-width="1.5"/><text x="'+(X(marg.gc)+4)+'" y="'+(m.t+12)+'" font-size="10" fill="#2e8b57">ωg</text>'}
+  let p1='',p2='';d.w.forEach((w,i)=>{p1+=(i?'L':'M')+X(w).toFixed(1)+','+Ym(d.mag[i]).toFixed(1)+' ';p2+=(i?'L':'M')+X(w).toFixed(1)+','+Yp(d.phase[i]).toFixed(1)+' '});
+  o+='<path d="'+p1+'" fill="none" stroke="#1e5a96" stroke-width="2.2"/><path d="'+p2+'" fill="none" stroke="#e07b39" stroke-width="2.2"/>';
+  o+='<text x="12" y="'+(m.t+topH/2)+'" font-size="10" fill="#5b6b7c" transform="rotate(-90 12 '+(m.t+topH/2)+')" text-anchor="middle">幅值 dB</text>';
+  o+='<text x="12" y="'+(botTop+botH/2)+'" font-size="10" fill="#5b6b7c" transform="rotate(-90 12 '+(botTop+botH/2)+')" text-anchor="middle">相角°</text>';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=o;
+}
+function drawNyquist(tf){
+  const svg=document.getElementById('m3-nyq'),W=560,H=370,m={l:40,r:16,t:16,b:34},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const pts=[];let maxR=1;for(let i=0;i<=600;i++){const w=Math.pow(10,-3+6*i/600),g=freqResp(tf,w);pts.push(g);maxR=Math.max(maxR,cAbs(g))}
+  maxR=Math.min(maxR*1.1,15);const sc=Math.min(pw,ph)/(2*maxR),cx=m.l+pw/2,cy=m.t+ph/2;
+  let o='<rect width="'+W+'" height="'+H+'" fill="#fff"/>';
+  o+='<line x1="'+cx+'" y1="'+m.t+'" x2="'+cx+'" y2="'+(m.t+ph)+'" stroke="#95a5a6"/><line x1="'+m.l+'" y1="'+cy+'" x2="'+(W-m.r)+'" y2="'+cy+'" stroke="#95a5a6"/>';
+  o+='<circle cx="'+(cx-sc)+'" cy="'+cy+'" r="5" fill="none" stroke="#c0392b" stroke-width="1.5"/><text x="'+(cx-sc+7)+'" y="'+(cy-9)+'" font-size="10" fill="#c0392b">(-1,j0)</text>';
+  let d='';pts.forEach((p,i)=>{d+=(i?'L':'M')+(cx+p.re*sc).toFixed(1)+','+(cy-p.im*sc).toFixed(1)+' '});
+  o+='<path d="'+d+'" fill="none" stroke="#1e5a96" stroke-width="2"/>';
+  o+='<text x="'+(m.l+pw/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="#5b6b7c">Re</text>';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=o;
+}
+function renderM3(){
+  const num=parseCoef(document.getElementById('m3-num').value),den=parseCoef(document.getElementById('m3-den').value),K=parseFloat(document.getElementById('m3-K').value);
+  document.getElementById('m3-Kv').textContent=K.toFixed(1);
+  if(!num.length || !den.length || den.every(v=>Math.abs(v)<1e-12)){document.getElementById('m3-tf').textContent='请输入有效的分子与非零分母系数';return;}
+  const tf={num:num.map(v=>v*K),den};document.getElementById('m3-tf').textContent='G(s)H(s) = '+tfText(tf);
+  const d=freqData(tf,.01,100,300),mg=margins(tf);drawBode(d,mg);drawNyquist(tf);
+  const cl={num:tf.num,den:polyAdd(tf.den,tf.num)},cd=freqData(cl,.01,100,300);
+  let mr=-Infinity,wr=0;cd.mag.forEach((v,i)=>{if(v>mr){mr=v;wr=cd.w[i]}});
+  const dc=20*Math.log10(Math.SQRT1_2);let wb=null;for(let i=0;i<cd.mag.length-1;i++)if((cd.mag[i]-dc)*(cd.mag[i+1]-dc)<0){wb=cd.w[i];break}
+  document.getElementById('m3-metrics').innerHTML=metricHtml([{k:'谐振峰 Mᵣ',v:mr.toFixed(1),u:'dB'},{k:'带宽 ωᵦ',v:wb?wb.toFixed(2):'—',u:'rad/s'},{k:'增益穿越 ωg',v:mg.gc?mg.gc.toFixed(2):'—',u:'rad/s'},{k:'相位裕度 γ',v:mg.pm!==null?mg.pm.toFixed(1):'—',u:'°'},{k:'幅值裕度 h',v:mg.gmdb!==null?mg.gmdb.toFixed(1):'—',u:'dB'}]);
+  const r=simulate(cl,10,400,'step'),met=calcMetrics(r.t,r.y);
+  drawPlot('m3-step',[{x:r.t,y:r.y,color:'#8e44ad',width:2.2}],{w:560,h:200,xLabel:'时间 t (s)',yLabel:'闭环输出',xmin:0,xmax:10});
+  document.getElementById('m3-link').innerHTML='相位裕度 γ=<b>'+(mg.pm!==null?mg.pm.toFixed(1):'—')+'°</b> 时，闭环超调 σ%=<b>'+met.os.toFixed(1)+'%</b>。拖动 K 观察二者同步变化。';
+}
+/* ============ 模块4 稳定性 ============ */
+function setCoef(s){document.getElementById('m4-coef').value=s;renderM4()}
+function renderM4(){
+  const input=parseCoef(document.getElementById('m4-coef').value);
+  const coef=input.slice(input.findIndex(value => value !== 0));
+  if(coef.length<2 || !coef.every(Number.isFinite)) {
+    document.getElementById('m4-result').textContent='请输入有效的非零特征多项式（至少一次）。';
+    document.getElementById('m4-table').textContent='';
+    document.getElementById('m4-pole').innerHTML='';
+    document.getElementById('m4-chart').innerHTML='';
+    return;
+  }
+  const r=routh(coef),roots=polyRoots(coef);
+  let h='<table><tr><th>s 幂次</th>'+r.rows[0].map((_,i)=>'<th>列'+(i+1)+'</th>').join('')+'</tr>';
+  for(let i=0;i<r.rows.length;i++){const p=coef.length-1-i;h+='<tr><th>s'+(p>0?sup(p):'⁰')+'</th>'+r.rows[0].map((_,j)=>{
+    const value=r.rows[i][j]||0, abs=Math.abs(value);
+    const display=abs>0 && (abs<.001 || abs>=10000) ? value.toExponential(2) : value.toFixed(3);
+    return '<td>'+display+'</td>';
+  }).join('')+'</tr>'}
+  document.getElementById('m4-table').innerHTML=h+'</table>';
+  document.getElementById('m4-result').innerHTML=(r.stable?'<span class="tag g">系统稳定</span>':r.marginal?'<span class="tag y">临界状态（非渐近稳定）</span>':'<span class="tag r">系统不稳定</span>')+' &nbsp; 符号变化 '+r.changes+' 次 → 右半平面根 '+r.changes+' 个';
+  const svg=document.getElementById('m4-pole'),W=700,H=420,cx=W/2,cy=H/2;
+  let maxR=3;roots.forEach(z=>{maxR=Math.max(maxR,cAbs(z)*1.1)});const scale=Math.min(W/2-50,H/2-40)/maxR;
+  let o='<rect width="'+W+'" height="'+H+'" fill="#fff"/>';
+  o+='<rect x="'+cx+'" y="20" width="'+(W-cx-10)+'" height="'+(H-40)+'" fill="#fdecea" opacity="0.5"/>';
+  o+='<rect x="10" y="20" width="'+(cx-10)+'" height="'+(H-40)+'" fill="#e6f4ea" opacity="0.4"/>';
+  o+='<line x1="20" y1="'+cy+'" x2="'+(W-10)+'" y2="'+cy+'" stroke="#5b6b7c" stroke-width="1.5"/><line x1="'+cx+'" y1="20" x2="'+cx+'" y2="'+(H-20)+'" stroke="#5b6b7c" stroke-width="1.5"/>';
+  o+='<text x="'+(W-90)+'" y="'+(cy-10)+'" font-size="12" fill="#c0392b">右半平面·不稳定</text><text x="20" y="'+(cy-10)+'" font-size="12" fill="#2e8b57">左半平面·稳定</text>';
+  for(let k=1;k<=Math.ceil(maxR);k++){o+='<line x1="'+(cx+k*scale)+'" y1="'+(cy-4)+'" x2="'+(cx+k*scale)+'" y2="'+(cy+4)+'" stroke="#5b6b7c"/><text x="'+(cx+k*scale)+'" y="'+(cy+18)+'" font-size="10" fill="#5b6b7c" text-anchor="middle">'+k+'</text>';o+='<line x1="'+(cx-k*scale)+'" y1="'+(cy-4)+'" x2="'+(cx-k*scale)+'" y2="'+(cy+4)+'" stroke="#5b6b7c"/><text x="'+(cx-k*scale)+'" y="'+(cy+18)+'" font-size="10" fill="#5b6b7c" text-anchor="middle">-'+k+'</text>';}
+  const sortedRoots=roots.slice().sort((a,b)=>a.re-b.re||a.im-b.im);
+  const placedLabels=[];
+  sortedRoots.forEach(z=>{const x=cx+z.re*scale,y=cy-z.im*scale,col=z.re>1e-6?'#c0392b':z.re< -1e-6?'#2e8b57':'#956112';const isReal=Math.abs(z.im)<1e-4;const lbl=isReal?z.re.toFixed(2):z.re.toFixed(2)+(z.im>=0?'+':'')+z.im.toFixed(2)+'j';let lx=isReal?x:x+10,ly=y-13,anchor=isReal?'middle':'start';while(placedLabels.some(p=>Math.abs(p.x-lx)<62&&Math.abs(p.y-ly)<16)){ly-=18;}placedLabels.push({x:lx,y:ly});o+='<path d="M'+(x-7)+','+y+' L'+(x+7)+','+y+' M'+x+','+(y-7)+' L'+x+','+(y+7)+'" stroke="'+col+'" stroke-width="2.5"/>';if(y-ly>18){o+='<line x1="'+x+'" y1="'+(y-8)+'" x2="'+lx+'" y2="'+(ly+4)+'" stroke="'+col+'" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.7"/>';}o+='<text x="'+lx+'" y="'+ly+'" font-size="10" font-weight="600" text-anchor="'+anchor+'" fill="'+col+'">'+lbl+'</text>';});
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=o;
+  drawPlot('m4-chart',[{x:r.first.map((_,i)=>i),y:r.first,color:'#1e5a96',width:2}],{w:700,h:200,xLabel:'Routh 表行序',yLabel:'首列数值',h:200});
+}
+/* ============ 模块5 倒立摆 PID ============ */
+const GG=9.81,LL=1.0,DT=0.004,TH0=0.2;
+let pendulum=null,playTimer=null,playIdx=0,playSpeed=1,mode='intro',aiResult=null,gaHistory=null;
+function simulatePendulum(pid,dist){
+  const T=14,N=Math.round(T/DT),t=[],th=[],u=[],pos=[];
+  let s=[TH0,0,0,0,0];
+  function deriv(s){
+    const a=pid[0]*s[0]+pid[1]*s[2]+pid[2]*s[1];
+    return[s[1],(GG/LL)*Math.sin(s[0])-(a/LL)*Math.cos(s[0])+dist,s[0],s[4],a];
+  }
+  for(let i=0;i<=N;i++){
+    t.push(i*DT);th.push(s[0]*180/Math.PI);u.push(pid[0]*s[0]+pid[1]*s[2]+pid[2]*s[1]);pos.push(s[3]);
+    const k1=deriv(s),s2=s.map((v,j)=>v+k1[j]*DT/2),k2=deriv(s2),s3=s.map((v,j)=>v+k2[j]*DT/2),k3=deriv(s3),s4=s.map((v,j)=>v+k3[j]*DT),k4=deriv(s4);
+    s=s.map((v,j)=>v+DT/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]));
+    if(Math.abs(s[0])>Math.PI/2){s[0]=Math.sign(s[0])*Math.PI/2;s[1]=0}
+    if(Math.abs(s[3])>4)s[3]=Math.sign(s[3])*4;
+  }
+  return{t,th,u,pos};
+}
+function getPid(){return[parseFloat(document.getElementById('m5-kp').value),parseFloat(document.getElementById('m5-ki').value),parseFloat(document.getElementById('m5-kd').value)]}
+function getDist(){return parseFloat(document.getElementById('m5-dist').value)}
+function stabilityInfo(pid){
+  const[Kp,Ki,Kd]=pid;
+  if(Kp<=GG)return{ok:false,msg:'不稳定：Kₚ 必须大于 g=9.81，否则重力占上风，摆必然倒下'};
+  if(Kd<=0)return{ok:false,msg:Ki===0?'临界：纯 P 控制缺少阻尼，摆角持续振荡':'不稳定：PI 控制缺少微分阻尼，摆角可能发散'};
+  const limit = Kd * (Kp - GG) / LL;
+  const boundaryTolerance = 1e-9 * Math.max(1, limit);
+  if(Math.abs(Ki-limit) <= boundaryTolerance)return{ok:false,msg:'临界：Kᵢ 等于 Routh 上界，系统非渐近稳定'};
+  if(Ki>limit)return{ok:false,msg:'不稳定：Kᵢ 过大，违反 Routh 条件 Kᵢ < K_d(Kₚ−g)/l = '+limit.toFixed(2)};
+  if(Ki===0)return{ok:true,msg:'P+D 可稳住摆，但恒定扰动下会留下稳态偏角',warn:true};
+  return{ok:true,msg:'稳定：满足 Routh 条件，摆可回正且能消除恒定扰动造成的稳态误差'};
+}
+function drawPendulum(thetaDeg,xPos){
+  const svg=document.getElementById('m5-pend'),cy=250,cartX=320+xPos*55;
+  const th=thetaDeg*Math.PI/180,Lpx=115;
+  const tipX=cartX+Lpx*Math.sin(th),tipY=cy-32-Lpx*Math.cos(th);
+  let o='<rect width="640" height="340" fill="#fbfdff"/>';
+  o+='<line x1="30" y1="'+(cy+2)+'" x2="610" y2="'+(cy+2)+'" stroke="#5b6b7c" stroke-width="3"/>';
+  for(let i=0;i<=28;i++){const x=40+i*20;o+='<line x1="'+x+'" y1="'+(cy+3)+'" x2="'+x+'" y2="'+(cy+9)+'" stroke="#bdc9d6"/>'}
+  o+='<rect x="'+(cartX-42)+'" y="'+(cy-30)+'" width="84" height="30" fill="#1e5a96" rx="5"/>';
+  o+='<circle cx="'+(cartX-22)+'" cy="'+(cy+2)+'" r="9" fill="#34495e"/><circle cx="'+(cartX+22)+'" cy="'+(cy+2)+'" r="9" fill="#34495e"/>';
+  const fallen=Math.abs(thetaDeg)>75,col=fallen?'#c0392b':'#e07b39';
+  o+='<line x1="'+cartX+'" y1="'+(cy-32)+'" x2="'+tipX+'" y2="'+tipY+'" stroke="'+col+'" stroke-width="7" stroke-linecap="round"/>';
+  o+='<circle cx="'+tipX+'" cy="'+tipY+'" r="16" fill="'+col+'"/>';
+  o+='<circle cx="'+cartX+'" cy="'+(cy-32)+'" r="6" fill="#2e8b57"/>';
+  o+='<text x="20" y="30" font-size="14" fill="#143f6b" font-weight="bold">摆角 θ = '+thetaDeg.toFixed(1)+'°</text>';
+  o+='<text x="20" y="52" font-size="12" fill="#5b6b7c">小车位置 x = '+xPos.toFixed(2)+' m</text>';
+  o+='<line x1="'+cartX+'" y1="'+(cy-32)+'" x2="'+cartX+'" y2="'+(cy-32-142)+'" stroke="#bdc9d6" stroke-dasharray="5 5"/>';
+  o+='<text x="'+cartX+'" y="'+(cy-32-148)+'" text-anchor="middle" font-size="11" fill="#7f8c8d">竖直参考</text>';
+  if(fallen)o+='<text x="320" y="120" text-anchor="middle" font-size="20" fill="#c0392b" font-weight="bold">摆倒了！</text>';
+  svg.innerHTML=o;
+}
+function pendulumMetrics(run, band = 2) {
+  const peakAngle = Math.max(...run.th.map(Math.abs));
+  const peakAcceleration = Math.max(...run.u.map(Math.abs));
+  const first = run.th.findIndex(angle => Math.abs(angle) <= band);
+  let lastOutside = run.th.length - 1;
+  while (lastOutside >= 0 && Math.abs(run.th[lastOutside]) <= band) lastOutside--;
+  const persistent = lastOutside + 1;
+  return {
+    peakAngle, peakAcceleration, terminalAngle: run.th[run.th.length - 1],
+    firstEntry: first < 0 ? null : run.t[first],
+    persistentEntry: persistent === run.th.length ? null : run.t[persistent]
+  };
+}
+function renderM5Charts(){
+  if(!pendulum)return;
+  const step=7,t=pendulum.t.filter((_,i)=>i%step===0),th=pendulum.th.filter((_,i)=>i%step===0),u=pendulum.u.filter((_,i)=>i%step===0);
+  const ymin=Math.min(-95,Math.min.apply(null,th)*1.1),ymax=Math.max(95,Math.max.apply(null,th)*1.1);
+  drawPlot('m5-chart',[{x:t,y:th,color:'#1e5a96',width:2.4}],{w:700,h:260,xLabel:'时间 t (s)',yLabel:'摆角 θ (°)',xmin:0,xmax:14,ymin,ymax,hlines:[{y:90,color:'#c0392b'},{y:-90,color:'#c0392b'},{y:0,color:'#95a5a6'}]});
+  drawPlot('m5-u',[{x:t,y:u,color:'#e07b39',width:2}],{w:560,h:220,xLabel:'时间 t (s)',yLabel:'控制量 u'});
+  const metrics = pendulumMetrics(pendulum);
+  const asSeconds = time => time === null ? '14 s 内未达到' : time.toFixed(3) + ' s';
+  document.getElementById('m5-compare').innerHTML = '<table><tr><th>指标</th><th>本次实验</th></tr>' +
+    '<tr><td>最大摆角</td><td>' + metrics.peakAngle.toFixed(2) + '°</td></tr>' +
+    '<tr><td>是否倾倒</td><td>' + (metrics.peakAngle >= 90 ? '<span class="tag r">是</span>' : '<span class="tag g">否</span>') + '</td></tr>' +
+    '<tr><td>14 s 末端摆角</td><td>' + metrics.terminalAngle.toFixed(3) + '°</td></tr>' +
+    '<tr><td>峰值指令加速度 |u|</td><td>' + metrics.peakAcceleration.toFixed(2) + ' m/s²</td></tr>' +
+    '<tr><td>首次进入 ±2°</td><td>' + asSeconds(metrics.firstEntry) + '</td></tr>' +
+    '<tr><td>持续保持在 ±2°</td><td>' + asSeconds(metrics.persistentEntry) + '</td></tr></table>';
+
+}
+function recompute(restart){
+  const pid=getPid(),dist=getDist(),st=stabilityInfo(pid);
+  pendulum=simulatePendulum(pid,dist);
+  const el=document.getElementById('m5-stability');
+  el.className='status-line '+(st.ok?'ok':'bad');
+  el.innerHTML=(st.warn?'⚠ ':'')+st.msg;
+  renderM5Charts();
+  if(restart)startAutoPlay();else drawCurrentPendulum();
+}
+function onPidChange(restart){
+  document.getElementById('m5-kpv').textContent=parseFloat(document.getElementById('m5-kp').value).toFixed(1);
+  document.getElementById('m5-kiv').textContent=parseFloat(document.getElementById('m5-ki').value).toFixed(1);
+  document.getElementById('m5-kdv').textContent=parseFloat(document.getElementById('m5-kd').value).toFixed(1);
+  document.getElementById('m5-distv').textContent=parseFloat(document.getElementById('m5-dist').value).toFixed(1);
+  recompute(restart);
+}
+function setMode(m,el){
+  mode=m;
+  document.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const kp=document.getElementById('m5-kp'),ki=document.getElementById('m5-ki'),kd=document.getElementById('m5-kd'),dist=document.getElementById('m5-dist');
+  if(m==='intro'){kp.value=0;ki.value=0;kd.value=0;dist.value=0}
+  else if(m==='p'){kp.value=18;ki.value=0;kd.value=0;dist.value=0}
+  else if(m==='pi'){kp.value=18;ki.value=6;kd.value=0;dist.value=0}
+  else if(m==='pid'){kp.value=18;ki.value=3;kd.value=6;dist.value=0}
+  else if(m==='kifail'){kp.value=12;ki.value=10;kd.value=3;dist.value=0}
+  else if(m==='ai'&&aiResult){kp.value=aiResult[0].toFixed(1);ki.value=aiResult[1].toFixed(1);kd.value=aiResult[2].toFixed(1);dist.value=1.2}
+  onPidChange(true);
+  const hints={
+    intro:'<div class="hint">先看现象：动画自动演示摆从 11.5° 释放后无控制必然倒下。点击各实验观察不同控制律的效果。</div>',
+    p:'<div class="hint" style="color:#c0392b">观察：Kₚ=18&gt;g，摆角<b>等幅振荡</b>——纯 P 无阻尼，立不稳。这就是 D 存在的理由。</div>',
+    pi:'<div class="hint" style="color:#c0392b">观察：缺少 D 项，Routh 条件不满足，摆<b>发散倒下</b>——这是 I 不能单独乱加的理由。</div>',
+    pid:'<div class="hint" style="color:#2e8b57">观察：完整 PID 让摆<b>迅速回正</b>。再把"恒定侧风"拖到 2.0，看是否有稳态偏角。</div>',
+    kifail:'<div class="hint" style="color:#c0392b">Kₚ=12、K_d=3 时稳定边界 Kᵢ&lt;3×(12−9.81)=6.57，此处 Kᵢ=10 越界 → 摆<b>发散倒下</b>。积分不是越多越好。</div>',
+    ai:'<div class="hint" style="color:#2e8b57">AI 在恒定侧风下自动整定，比较它与手动方案的抗扰能力与冲击大小。</div>'
+  };
+  document.getElementById('m5-modehint').innerHTML=hints[m]||'';
+}
+function drawCurrentPendulum(){
+  if(!pendulum)return;
+  const i=Math.min(pendulum.t.length-1,Math.max(0,Math.round(playIdx)));
+  drawPendulum(pendulum.th[i],pendulum.pos[i]);
+}
+function startAutoPlay(){
+  stopPlay();
+  playIdx=0;
+  drawCurrentPendulum();
+  playTimer=setInterval(()=>{
+    if(!pendulum){stopPlay();return}
+    playIdx+=Math.max(1,Math.round(4*playSpeed));
+    if(playIdx>=pendulum.t.length)playIdx=0;
+    drawCurrentPendulum();
+  },16);
+}
+function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null}}
+function resetPlay(){startAutoPlay()}
+function setSpeed(s){playSpeed=s}
+function pidScore(pid){
+  const r=simulatePendulum(pid,1.2);
+  const maxAbs=Math.max.apply(null,r.th.map(Math.abs));
+  const final=Math.abs(r.th[r.th.length-1]);
+  let settle=r.t.length-1;
+  for(let i=0;i<r.th.length;i++)if(Math.abs(r.th[i])<3){settle=i;break}
+  if(maxAbs>=89)return 1e6;
+  return 0.01*maxAbs+0.02*final+0.012*settle*DT;
+}
+async function gaTuneAndRender(btn = document.getElementById('m5-gabtn')) {
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const populationSize = 30, generations = 40;
+  const bounds = [[10, 40], [0, 12], [0.5, 20]];
+  const snap = (value, i) => {
+    const [low, high] = bounds[i];
+    return Math.max(low, Math.min(high, Math.round(2 * value) / 2));
+  };
+  const status = document.getElementById('m5-gastatus');
+  try {
+    let population = Array.from({length: populationSize}, () =>
+      bounds.map(([low, high], i) => snap(low + Math.random() * (high - low), i)));
+    let best = null, bestCost = Infinity;
+    const history = [];
+    const scores = new Map();
+    for (let generation = 1; generation <= generations; generation++) {
+      const evaluated = population.map(pid => {
+        const key = pid.join(',');
+        if (!scores.has(key)) scores.set(key, pidScore(pid));
+        return {pid, cost: scores.get(key)};
+      }).sort((a, b) => a.cost - b.cost);
+      if (evaluated[0].cost < bestCost) {
+        best = evaluated[0].pid.slice();
+        bestCost = evaluated[0].cost;
+      }
+      history.push(bestCost);
+      document.getElementById('m5-prog').style.width = generation / generations * 100 + '%';
+      status.textContent = '第 ' + generation + '/' + generations + ' 代 · 最优目标 J=' + bestCost.toFixed(4);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      if (generation === generations) break;
+      const next = evaluated.slice(0, 2).map(item => item.pid.slice());
+      while (next.length < populationSize) {
+        const a = evaluated[Math.floor(Math.random() * 8)].pid;
+        const b = evaluated[Math.floor(Math.random() * 8)].pid;
+        next.push(a.map((value, i) => {
+          const [low, high] = bounds[i];
+          const inherited = Math.random() < 0.5 ? value : b[i];
+          const mutation = Math.random() < 0.25 ? (Math.random() - 0.5) * (high - low) * 0.2 : 0;
+          return snap(inherited + mutation, i);
+        }));
+      }
+      population = next;
+    }
+    aiResult = best;
+    gaHistory = history;
+    const [kp, ki, kd] = best.map(value => value.toFixed(1));
+    document.getElementById('m5-kp').value = kp;
+    document.getElementById('m5-ki').value = ki;
+    document.getElementById('m5-kd').value = kd;
+    document.getElementById('m5-dist').value = 1.2;
+    status.textContent = 'AI 整定完成：Kₚ=' + kp + ' Kᵢ=' + ki + ' K_d=' + kd + ' · J=' + bestCost.toFixed(4) + '（d=1.2）';
+    onPidChange(true);
+    const padding = Math.max((history[0] - bestCost) * 0.15, 0.00025);
+    drawPlot('m5-ga',[{x:history.map((_, i) => i + 1),y:history,color:'#2e8b57',width:2.2}],{w:700,h:180,xLabel:'遗传代数',yLabel:'最优目标 J',xmin:1,xmax:40,xTicks:[1,10,20,30,40],xDigits:0,ymin:bestCost-padding,ymax:history[0]+padding,yDigits:4});
+  } catch (error) {
+    status.textContent = '整定失败，请重新运行。';
+    throw error;
+  } finally {
+    btn.disabled = false;
+  }
+}
+/* ============ 模块6 随堂测试 ============ */
+const DIMS=['建模能力','时域指标','频域指标','稳定裕度','校正设计'];
+const REVIEW=['模块① 建模工坊：典型环节响应对照','模块② 时域实验室：ξ、ωₙ 与五大指标','模块③ 频域实验室：Bode/Nyquist 与裕度','模块④ 稳定性判据室：Routh 表与极点分布','模块⑤ 倒立摆 PID 实验：P/I/D 作用'];
+const BANK=[
+  {"d": 0, "q": "二阶系统标准式 G(s)=ωₙ²/(s²+2ξωₙs+ωₙ²)，ξ=0.3、ωₙ=2 时，分母 s 的系数为：", "o": ["1.2", "0.6", "2.4", "4"], "a": 0, "e": "2ξωₙ = 2×0.3×2 = 1.2，故分母为 s²+1.2s+4。"},
+  {"d": 0, "q": "二阶系统标准式 G(s)=ωₙ²/(s²+2ξωₙs+ωₙ²)，ξ=0.4、ωₙ=2 时，分母 s 的系数为：", "o": ["0.8", "1.6", "3.2", "4"], "a": 1, "e": "2ξωₙ = 2×0.4×2 = 1.6，故分母为 s²+1.6s+4。"},
+  {"d": 0, "q": "二阶系统标准式 G(s)=ωₙ²/(s²+2ξωₙs+ωₙ²)，ξ=0.5、ωₙ=2 时，分母 s 的系数为：", "o": ["1", "4", "2", "3"], "a": 2, "e": "2ξωₙ = 2×0.5×2 = 2，故分母为 s²+2s+4。"},
+  {"d": 0, "q": "二阶系统标准式 G(s)=ωₙ²/(s²+2ξωₙs+ωₙ²)，ξ=0.6、ωₙ=2 时，分母 s 的系数为：", "o": ["1.2", "4.8", "4", "2.4"], "a": 3, "e": "2ξωₙ = 2×0.6×2 = 2.4，故分母为 s²+2.4s+4。"},
+  {"d": 0, "q": "二阶系统标准式 G(s)=ωₙ²/(s²+2ξωₙs+ωₙ²)，ξ=0.7、ωₙ=2 时，分母 s 的系数为：", "o": ["2.8", "1.4", "5.6", "4"], "a": 0, "e": "2ξωₙ = 2×0.7×2 = 2.8，故分母为 s²+2.8s+4。"},
+  {"d": 0, "q": "二阶系统标准式 G(s)=ωₙ²/(s²+2ξωₙs+ωₙ²)，ξ=0.3、ωₙ=3 时，分母 s 的系数为：", "o": ["0.9", "1.8", "3.6", "9"], "a": 1, "e": "2ξωₙ = 2×0.3×3 = 1.8，故分母为 s²+1.8s+9。"},
+  {"d": 0, "q": "二阶系统标准式 G(s)=ωₙ²/(s²+2ξωₙs+ωₙ²)，ξ=0.5、ωₙ=3 时，分母 s 的系数为：", "o": ["1.5", "6", "3", "9"], "a": 2, "e": "2ξωₙ = 2×0.5×3 = 3，故分母为 s²+3s+9。"},
+  {"d": 0, "q": "二阶系统标准式 G(s)=ωₙ²/(s²+2ξωₙs+ωₙ²)，ξ=0.7、ωₙ=3 时，分母 s 的系数为：", "o": ["2.1", "8.4", "9", "4.2"], "a": 3, "e": "2ξωₙ = 2×0.7×3 = 4.2，故分母为 s²+4.2s+9。"},
+  {"d": 0, "q": "二阶系统标准式 G(s)=ωₙ²/(s²+2ξωₙs+ωₙ²)，ξ=0.4、ωₙ=4 时，分母 s 的系数为：", "o": ["3.2", "1.6", "6.4", "16"], "a": 0, "e": "2ξωₙ = 2×0.4×4 = 3.2，故分母为 s²+3.2s+16。"},
+  {"d": 0, "q": "二阶系统标准式 G(s)=ωₙ²/(s²+2ξωₙs+ωₙ²)，ξ=0.6、ωₙ=4 时，分母 s 的系数为：", "o": ["2.4", "4.8", "9.6", "16"], "a": 1, "e": "2ξωₙ = 2×0.6×4 = 4.8，故分母为 s²+4.8s+16。"},
+  {"d": 0, "q": "开环传递函数 G(s)=1/[s(s+1)] 属于几型系统？", "o": ["0 型", "II 型", "I 型", "III 型"], "a": 2, "e": "开环含 1 个积分环节 s，故为 I 型系统。"},
+  {"d": 0, "q": "开环传递函数 G(s)=1/[s²(s+1)] 属于几型系统？", "o": ["0 型", "I 型", "III 型", "II 型"], "a": 3, "e": "开环含 2 个积分环节 s²，故为 II 型系统。"},
+  {"d": 0, "q": "开环传递函数 G(s)=1/[(s+1)(s+2)] 属于几型系统？", "o": ["0 型", "I 型", "II 型", "III 型"], "a": 0, "e": "开环不含积分环节，故为 0 型系统。"},
+  {"d": 0, "q": "开环传递函数 G(s)=K/[s(s+2)(s+3)] 属于几型系统？", "o": ["0 型", "I 型", "II 型", "III 型"], "a": 1, "e": "开环含 1 个积分环节，故为 I 型系统。"},
+  {"d": 0, "q": "传递函数 G(s)=K/(Ts+1) 是哪种典型环节？", "o": ["积分环节", "微分环节", "惯性环节", "振荡环节"], "a": 2, "e": "一阶惯性环节标准式 K/(Ts+1)，T 为时间常数。"},
+  {"d": 0, "q": "传递函数 G(s)=K/s 是哪种典型环节？", "o": ["比例环节", "惯性环节", "微分环节", "积分环节"], "a": 3, "e": "积分环节传递函数为 K/s，阶跃响应为斜坡。"},
+  {"d": 0, "q": "传递函数 G(s)=Ks 是哪种典型环节？", "o": ["微分环节", "比例环节", "积分环节", "惯性环节"], "a": 0, "e": "微分环节传递函数为 Ks，对阶跃输入仅在瞬间有输出。"},
+  {"d": 0, "q": "相似原理中，机械系统的质量 m 对应电气网络的：", "o": ["电阻 R", "电感 L", "电容 C", "电压 u"], "a": 1, "e": "质量 m ↔ 电感 L，二者都体现惯性储能。"},
+  {"d": 0, "q": "相似原理中，机械系统的阻尼 c 对应电气网络的：", "o": ["电感 L", "电容 C", "电阻 R", "电流 i"], "a": 2, "e": "阻尼 c ↔ 电阻 R，二者都耗散能量。"},
+  {"d": 0, "q": "相似原理中，机械系统的刚度 k 对应电气网络的：", "o": ["电感 L", "电阻 R", "电容 C", "电容的倒数 1/C"], "a": 3, "e": "刚度 k ↔ 1/C，弹性储能对应电容储能的倒数关系。"},
+  {"d": 1, "q": "二阶系统阻尼比 ξ=0.2 时，单位阶跃响应的超调量 σ% 约为：", "o": ["52.7%", "0.2%", "1.5%", "4.6%"], "a": 0, "e": "σ%=exp(−πξ/√(1−ξ²))×100%，ξ=0.2 时约 52.7%。"},
+  {"d": 1, "q": "二阶系统阻尼比 ξ=0.3 时，单位阶跃响应的超调量 σ% 约为：", "o": ["0.2%", "37.2%", "1.5%", "4.6%"], "a": 1, "e": "σ%=exp(−πξ/√(1−ξ²))×100%，ξ=0.3 时约 37.2%。"},
+  {"d": 1, "q": "二阶系统阻尼比 ξ=0.4 时，单位阶跃响应的超调量 σ% 约为：", "o": ["52.7%", "0.2%", "25.4%", "1.5%"], "a": 2, "e": "σ%=exp(−πξ/√(1−ξ²))×100%，ξ=0.4 时约 25.4%。"},
+  {"d": 1, "q": "二阶系统阻尼比 ξ=0.5 时，单位阶跃响应的超调量 σ% 约为：", "o": ["52.7%", "37.2%", "0.2%", "16.3%"], "a": 3, "e": "σ%=exp(−πξ/√(1−ξ²))×100%，ξ=0.5 时约 16.3%。"},
+  {"d": 1, "q": "二阶系统阻尼比 ξ=0.6 时，单位阶跃响应的超调量 σ% 约为：", "o": ["9.5%", "52.7%", "37.2%", "25.4%"], "a": 0, "e": "σ%=exp(−πξ/√(1−ξ²))×100%，ξ=0.6 时约 9.5%。"},
+  {"d": 1, "q": "二阶系统阻尼比 ξ=0.7 时，单位阶跃响应的超调量 σ% 约为：", "o": ["52.7%", "4.6%", "37.2%", "25.4%"], "a": 1, "e": "σ%=exp(−πξ/√(1−ξ²))×100%，ξ=0.7 时约 4.6%。"},
+  {"d": 1, "q": "二阶系统阻尼比 ξ=0.8 时，单位阶跃响应的超调量 σ% 约为：", "o": ["52.7%", "37.2%", "1.5%", "25.4%"], "a": 2, "e": "σ%=exp(−πξ/√(1−ξ²))×100%，ξ=0.8 时约 1.5%。"},
+  {"d": 1, "q": "二阶系统阻尼比 ξ=0.9 时，单位阶跃响应的超调量 σ% 约为：", "o": ["52.7%", "37.2%", "25.4%", "0.2%"], "a": 3, "e": "σ%=exp(−πξ/√(1−ξ²))×100%，ξ=0.9 时约 0.2%。"},
+  {"d": 1, "q": "二阶系统 ξ=0.5、ωₙ=2 时，调节时间 tₛ（±2% 带）约为：", "o": ["4s", "5s", "8s", "2s"], "a": 0, "e": "tₛ≈4/(ξωₙ)=4/(0.5×2)=4s。"},
+  {"d": 1, "q": "二阶系统 ξ=0.4、ωₙ=2 时，调节时间 tₛ（±2% 带）约为：", "o": ["4s", "5s", "8s", "2s"], "a": 1, "e": "tₛ≈4/(ξωₙ)=4/(0.4×2)=5s。"},
+  {"d": 1, "q": "二阶系统 ξ=0.5、ωₙ=1 时，调节时间 tₛ（±2% 带）约为：", "o": ["4s", "5s", "8s", "2s"], "a": 2, "e": "tₛ≈4/(ξωₙ)=4/(0.5×1)=8s。"},
+  {"d": 1, "q": "二阶系统 ξ=0.8、ωₙ=2.5 时，调节时间 tₛ（±2% 带）约为：", "o": ["4s", "5s", "8s", "2s"], "a": 3, "e": "tₛ≈4/(ξωₙ)=4/(0.8×2.5)=2s。"},
+  {"d": 1, "q": "二阶系统 ξ=0.2、ωₙ=2 时，调节时间 tₛ（±2% 带）约为：", "o": ["10s", "4s", "5s", "8s"], "a": 0, "e": "tₛ≈4/(ξωₙ)=4/(0.2×2)=10s。"},
+  {"d": 1, "q": "二阶系统 ξ=0.5、ωₙ=2 时，峰值时间 tₚ 约为：", "o": ["2.2s", "1.8s", "1.1s", "3.9s"], "a": 1, "e": "tₚ=π/(ωₙ√(1−ξ²))≈1.81s。"},
+  {"d": 1, "q": "二阶系统 ξ=0.7、ωₙ=2 时，峰值时间 tₚ 约为：", "o": ["1.8s", "1.1s", "2.2s", "3.9s"], "a": 2, "e": "tₚ=π/(ωₙ√(1−ξ²))≈2.20s。"},
+  {"d": 1, "q": "二阶系统 ξ=0.3、ωₙ=3 时，峰值时间 tₚ 约为：", "o": ["1.8s", "2.2s", "3.9s", "1.1s"], "a": 3, "e": "tₚ=π/(ωₙ√(1−ξ²))≈1.10s。"},
+  {"d": 1, "q": "二阶系统 ξ=0.6、ωₙ=1 时，峰值时间 tₚ 约为：", "o": ["3.9s", "1.8s", "2.2s", "1.1s"], "a": 0, "e": "tₚ=π/(ωₙ√(1−ξ²))≈3.93s。"},
+  {"d": 1, "q": "I 型系统在单位阶跃输入下的稳态误差 eₛₛ 为：", "o": ["1/(1+K)", "0", "∞", "K"], "a": 1, "e": "I 型系统对阶跃输入无稳态误差。"},
+  {"d": 1, "q": "0 型系统在单位阶跃输入下的稳态误差 eₛₛ 为：", "o": ["0", "∞", "1/(1+K)", "K"], "a": 2, "e": "0 型系统阶跃稳态误差为 1/(1+K)，K 为开环增益。"},
+  {"d": 1, "q": "II 型系统在单位斜坡输入下的稳态误差 eₛₛ 为：", "o": ["1/K", "∞", "1/(1+K)", "0"], "a": 3, "e": "II 型系统对斜坡输入无稳态误差。"},
+  {"d": 2, "q": "惯性环节 G(s)=1/(0.5s+1) 的转折频率（截止频率）为：", "o": ["2 rad/s", "1 rad/s", "0.5 rad/s", "4 rad/s"], "a": 0, "e": "转折频率 ω=1/T=1/0.5=2 rad/s，此处幅值为 −3dB。"},
+  {"d": 2, "q": "惯性环节 G(s)=1/(1s+1) 的转折频率（截止频率）为：", "o": ["2 rad/s", "1 rad/s", "0.5 rad/s", "4 rad/s"], "a": 1, "e": "转折频率 ω=1/T=1/1=1 rad/s，此处幅值为 −3dB。"},
+  {"d": 2, "q": "惯性环节 G(s)=1/(2s+1) 的转折频率（截止频率）为：", "o": ["2 rad/s", "1 rad/s", "0.5 rad/s", "4 rad/s"], "a": 2, "e": "转折频率 ω=1/T=1/2=0.5 rad/s，此处幅值为 −3dB。"},
+  {"d": 2, "q": "惯性环节 G(s)=1/(0.25s+1) 的转折频率（截止频率）为：", "o": ["2 rad/s", "1 rad/s", "0.5 rad/s", "4 rad/s"], "a": 3, "e": "转折频率 ω=1/T=1/0.25=4 rad/s，此处幅值为 −3dB。"},
+  {"d": 2, "q": "惯性环节 G(s)=1/(4s+1) 的转折频率（截止频率）为：", "o": ["0.25 rad/s", "2 rad/s", "1 rad/s", "0.5 rad/s"], "a": 0, "e": "转折频率 ω=1/T=1/4=0.25 rad/s，此处幅值为 −3dB。"},
+  {"d": 2, "q": "惯性环节 G(s)=1/(10s+1) 的转折频率（截止频率）为：", "o": ["2 rad/s", "0.1 rad/s", "1 rad/s", "0.5 rad/s"], "a": 1, "e": "转折频率 ω=1/T=1/10=0.1 rad/s，此处幅值为 −3dB。"},
+  {"d": 2, "q": "相位裕度 γ 减小时，闭环系统的超调量通常：", "o": ["减小", "不变", "增大", "先减小后增大"], "a": 2, "e": "相位裕度越小，相对稳定性越差，闭环超调越大。"},
+  {"d": 2, "q": "工程上一般认为合适的相位裕度范围是：", "o": ["0°~10°", "70°~90°", "大于 120°", "30°~60°"], "a": 3, "e": "γ 过小超调大，过大响应慢，工程常取 30°~60°。"},
+  {"d": 2, "q": "若相位裕度 γ>0，闭环系统一般：", "o": ["相对稳定", "一定不稳定", "临界稳定", "与稳定性无关"], "a": 0, "e": "正相位裕度表示有一定稳定余量。"},
+  {"d": 2, "q": "一阶惯性环节在转折频率处的幅值约为：", "o": ["0 dB", "−3 dB", "−6 dB", "−20 dB"], "a": 1, "e": "ω=1/T 时 |G|=1/√2≈0.707，即 −3dB。"},
+  {"d": 2, "q": "对数幅频特性中，截止带宽频率对应幅值下降到低频值的：", "o": ["0.5 倍", "0.1 倍", "0.707 倍", "0.9 倍"], "a": 2, "e": "带宽定义为幅值降至 0.707（−3dB）处的频率。"},
+  {"d": 2, "q": "积分环节 1/s 的对数幅频曲线斜率为：", "o": ["0 dB/dec", "+20 dB/dec", "−40 dB/dec", "−20 dB/dec"], "a": 3, "e": "每个积分环节贡献 −20dB/dec 斜率。"},
+  {"d": 2, "q": "二阶振荡环节在转折频率之后的斜率为：", "o": ["−40 dB/dec", "−20 dB/dec", "0 dB/dec", "+20 dB/dec"], "a": 0, "e": "二阶环节含两个积分特性，转折后斜率下降 40dB/dec。"},
+  {"d": 2, "q": "比例环节 K 的对数幅频曲线是：", "o": ["斜率为 −20dB/dec", "水平直线", "斜率为 +20dB/dec", "先水平后下降"], "a": 1, "e": "比例环节幅值与频率无关，为水平线 20lgK。"},
+  {"d": 2, "q": "微分环节 s 的对数幅频曲线斜率为：", "o": ["−20 dB/dec", "0 dB/dec", "+20 dB/dec", "−40 dB/dec"], "a": 2, "e": "微分环节幅值正比于 ω，斜率为 +20dB/dec。"},
+  {"d": 2, "q": "一阶惯性环节在转折频率之后的斜率为：", "o": ["0 dB/dec", "+20 dB/dec", "−40 dB/dec", "−20 dB/dec"], "a": 3, "e": "惯性环节转折后斜率由 0 变为 −20dB/dec。"},
+  {"d": 2, "q": "Nyquist 图中，开环幅相曲线逆时针包围 (−1,j0) 点一圈（P=0）时闭环：", "o": ["不稳定", "稳定", "临界稳定", "无法判断"], "a": 0, "e": "P=0 时应不包围 (−1,j0) 才稳定，包围一圈则不稳定。"},
+  {"d": 2, "q": "某最小相位系统开环 Bode 图在增益穿越频率处相位为 −120°，其相位裕度为：", "o": ["−120°", "60°", "120°", "30°"], "a": 1, "e": "γ=180°+(−120°)=60°。"},
+  {"d": 2, "q": "闭环频率特性中，谐振峰值 Mᵣ 越大，系统的相对稳定性：", "o": ["越好", "不变", "越差", "无法判断"], "a": 2, "e": "Mᵣ 越大表示谐振越剧烈，相对稳定性越差。"},
+  {"d": 2, "q": "某系统开环对数幅频曲线在低频段斜率为 −20dB/dec，说明系统含：", "o": ["0 个积分环节", "2 个积分环节", "1 个微分环节", "1 个积分环节"], "a": 3, "e": "低频段斜率 −20dB/dec 对应 1 个积分环节（I 型系统）。"},
+  {"d": 3, "q": "特征方程 s^3+3s^2+3s+2=0 的闭环系统：", "o": ["稳定", "不稳定，有 1 个右半平面根", "不稳定，有 2 个右半平面根", "临界稳定"], "a": 0, "e": "Routh 首列为 1,3,2.33333,2，符号变化 0 次 → 右半平面根 0 个，系统稳定。"},
+  {"d": 3, "q": "特征方程 s^3+6s^2+11s+6=0 的闭环系统：", "o": ["不稳定，有 1 个右半平面根", "稳定", "不稳定，有 2 个右半平面根", "临界稳定"], "a": 1, "e": "Routh 首列为 1,6,10,6，符号变化 0 次 → 右半平面根 0 个，系统稳定。"},
+  {"d": 3, "q": "特征方程 s^3+s^2+1=0 的闭环系统：", "o": ["稳定", "不稳定，有 1 个右半平面根", "不稳定，有 2 个右半平面根", "临界稳定"], "a": 2, "e": "Routh 首列为 1,1,-1,1，符号变化 2 次 → 右半平面根 2 个，系统不稳定。"},
+  {"d": 3, "q": "特征方程 s^3+2s^2+3=0 的闭环系统：", "o": ["稳定", "不稳定，有 1 个右半平面根", "临界稳定", "不稳定，有 2 个右半平面根"], "a": 3, "e": "Routh 首列为 1,2,-1.5,3，符号变化 2 次 → 右半平面根 2 个，系统不稳定。"},
+  {"d": 3, "q": "特征方程 s^3+4s^2+5s+2=0 的闭环系统：", "o": ["稳定", "不稳定，有 1 个右半平面根", "不稳定，有 2 个右半平面根", "临界稳定"], "a": 0, "e": "Routh 首列为 1,4,4.5,2，符号变化 0 次 → 右半平面根 0 个，系统稳定。"},
+  {"d": 3, "q": "特征方程 s^3+3s^2+2s=0 的闭环系统：", "o": ["渐近稳定", "临界状态（非渐近稳定），有 0 个右半平面根", "不稳定，有 1 个右半平面根", "不稳定，有 2 个右半平面根"], "a": 1, "e": "含原点极点 s=0（Routh 表 s⁰ 行为零，触发辅助多项式处理），首列符号变化 0 次 → 右半平面根 0 个，属临界状态（非渐近稳定）。"},
+  {"d": 3, "q": "特征方程 s^3+s^2+s+1=0 的闭环系统：", "o": ["渐近稳定", "不稳定，有 1 个右半平面根", "临界状态（非渐近稳定），有 0 个右半平面根", "不稳定，有 2 个右半平面根"], "a": 2, "e": "Routh 表 s¹ 行为全零行，由辅助多项式 s²+1 求导得 2s 替换后首列为 1,1,2,1，符号变化 0 次 → 含虚轴根 ±j，属临界状态（非渐近稳定）。"},
+  {"d": 3, "q": "特征方程 s^3+5s^2+8s+4=0 的闭环系统：", "o": ["不稳定，有 1 个右半平面根", "不稳定，有 2 个右半平面根", "临界稳定", "稳定"], "a": 3, "e": "Routh 首列为 1,5,7.2,4，符号变化 0 次 → 右半平面根 0 个，系统稳定。"},
+  {"d": 3, "q": "特征方程 s^3+2s^2+2s+1=0 的闭环系统：", "o": ["稳定", "不稳定，有 1 个右半平面根", "不稳定，有 2 个右半平面根", "临界稳定"], "a": 0, "e": "Routh 首列为 1,2,1.5,1，符号变化 0 次 → 右半平面根 0 个，系统稳定。"},
+  {"d": 3, "q": "特征方程 s^3+4s^2+4s+1=0 的闭环系统：", "o": ["不稳定，有 1 个右半平面根", "稳定", "不稳定，有 2 个右半平面根", "临界稳定"], "a": 1, "e": "Routh 首列为 1,4,3.75,1，符号变化 0 次 → 右半平面根 0 个，系统稳定。"},
+  {"d": 3, "q": "Routh 判据中，首列符号变化次数等于：", "o": ["闭环零点数", "左半平面极点数", "右半 s 平面的特征根数", "虚轴上的极点数"], "a": 2, "e": "符号变化次数 = 右半平面根的个数。"},
+  {"d": 3, "q": "Routh 表首列元素全部为正，则系统：", "o": ["不稳定", "临界稳定", "无法判断", "稳定"], "a": 3, "e": "首列全正且无符号变化，系统稳定。"},
+  {"d": 3, "q": "线性系统稳定的充要条件是：", "o": ["所有特征根实部均小于 0", "所有特征根为实数", "特征根中有负数", "开环增益大于 1"], "a": 0, "e": "稳定要求全部极点位于左半 s 平面。"},
+  {"d": 3, "q": "Nyquist 稳定判据通过开环频率特性判断是否包围：", "o": ["原点", "(−1, j0) 点", "(1, j0) 点", "虚轴"], "a": 1, "e": "Nyquist 判据依据开环曲线对 (−1,j0) 点的包围情况。"},
+  {"d": 3, "q": "相位裕度与幅值裕度用于描述系统的：", "o": ["绝对稳定性", "稳态误差", "相对稳定性", "响应速度"], "a": 2, "e": "二者衡量系统离临界稳定点的距离，即相对稳定性。"},
+  {"d": 3, "q": "劳斯表中若某一行首元素为 0 而其余不全为 0，应采用：", "o": ["直接判定稳定", "直接判定不稳定", "删去该行", "用极小正数 ε 代替 0 继续计算"], "a": 3, "e": "首列为 0 时需引入 ε 辅助，判断符号变化。"},
+  {"d": 3, "q": "特征方程 s³+3s²+3s+2 的 Routh 表首列为 1,3,7/3,2，系统：", "o": ["稳定", "有 1 个右半平面根", "有 2 个右半平面根", "临界稳定"], "a": 0, "e": "首列全为正、无符号变化，系统稳定。"},
+  {"d": 3, "q": "特征方程 s³+s²+0s+1 的 Routh 表出现符号变化，系统：", "o": ["稳定", "不稳定", "临界稳定", "无法判断"], "a": 1, "e": "首列出现符号变化，存在右半平面根，系统不稳定。"},
+  {"d": 3, "q": "系统稳定的必要条件（特征方程系数）是：", "o": ["只需常数项为正", "只需最高次项为正", "各项系数同号且不为零", "系数可任意"], "a": 2, "e": "必要条件是所有系数同号且不为零，但不充分。"},
+  {"d": 3, "q": "相对稳定性好的系统，其闭环极点应：", "o": ["靠近虚轴", "位于虚轴上", "位于右半平面", "远离虚轴（实部为较大的负数）"], "a": 3, "e": "极点离虚轴越远，衰减越快，稳定裕度越大。"},
+  {"d": 4, "q": "PID 中比例环节 P 的主要作用是：", "o": ["加快响应并减小稳态误差，但无法完全消除", "消除稳态误差到零", "提供阻尼抑制超调", "对噪声完全不敏感"], "a": 0, "e": "纯 P 提高开环增益，可减小误差但不能消除，过大易振荡。"},
+  {"d": 4, "q": "PID 中积分环节 I 的主要作用是：", "o": ["提高响应速度", "消除稳态误差", "增加阻尼", "减小超调"], "a": 1, "e": "积分累积历史偏差，可消除稳态误差，但过大会降低稳定性。"},
+  {"d": 4, "q": "PID 中微分环节 D 的主要作用是：", "o": ["消除稳态误差", "提高稳态精度", "提供阻尼、抑制超调", "降低系统带宽"], "a": 2, "e": "微分反映变化趋势，提供阻尼，改善动态性能。"},
+  {"d": 4, "q": "倒立摆实验中，仅用 P 控制（Kᵢ=K_d=0）时摆会：", "o": ["迅速回正", "发散倒下", "保持静止", "等幅振荡，无法立稳"], "a": 3, "e": "纯 P 无阻尼，特征根为纯虚数，摆等幅振荡立不稳。"},
+  {"d": 4, "q": "倒立摆 P+I 但无 D 时，摆会：", "o": ["发散倒下", "稳定回正", "等幅振荡", "消除稳态误差"], "a": 0, "e": "缺少 D 时 Routh 条件不满足，系统不稳定。"},
+  {"d": 4, "q": "倒立摆的稳定条件中，对 Kₚ 的要求是：", "o": ["Kₚ < g", "Kₚ > g", "Kₚ = 0", "Kₚ 任意"], "a": 1, "e": "Kₚ 必须大于重力加速度 g=9.81，否则重力占上风。"},
+  {"d": 4, "q": "倒立摆的稳定条件中，积分参数需满足：", "o": ["Kᵢ > K_d(Kₚ−g)/l", "Kᵢ = Kₚ", "Kᵢ < K_d(Kₚ−g)/l", "Kᵢ 无限制"], "a": 2, "e": "由 Routh 判据得 Kᵢ < K_d(Kₚ−g)/l，积分过量会失稳。"},
+  {"d": 4, "q": "若需提高响应速度并减小超调，宜采用：", "o": ["串联滞后校正", "降低开环增益", "增大积分时间", "串联超前校正"], "a": 3, "e": "超前校正提供正相位、增大带宽，兼顾速度与超调。"},
+  {"d": 4, "q": "串联滞后校正的主要作用是：", "o": ["提高稳态精度", "显著提高响应速度", "增大系统带宽", "提供正相位超前"], "a": 0, "e": "滞后校正提高低频增益以改善稳态精度，但带宽略降。"},
+  {"d": 4, "q": "超前校正装置在频域上提供：", "o": ["负相位", "正相位（相位超前）", "零相位", "纯增益"], "a": 1, "e": "超前校正利用相位超前特性增加相位裕度。"},
+  {"d": 4, "q": "滞后校正通常用于改善系统的：", "o": ["动态响应速度", "超调量", "稳态性能", "相位裕度"], "a": 2, "e": "滞后校正主要提升低频段增益，改善稳态精度。"},
+  {"d": 4, "q": "串联校正中，滞后-超前校正结合了：", "o": ["仅超前优点", "仅滞后优点", "反馈校正", "两者优点"], "a": 3, "e": "滞后-超前校正同时改善稳态与动态性能。"},
+  {"d": 4, "q": "工程上进行控制器参数整定时，应：", "o": ["综合权衡多项性能指标", "只追求超调最小", "只追求响应最快", "完全照搬 AI 结果"], "a": 0, "e": "整定是工程权衡，需考虑超调、速度、执行器冲击等多方面。"},
+  {"d": 4, "q": "恒定侧风扰动下，倒立摆稳态偏角的消除依赖于：", "o": ["比例环节 P", "积分环节 I", "微分环节 D", "增大 K_d"], "a": 1, "e": "实验显示 Kᵢ=0 留 14.89° 偏角，Kᵢ=3 时降到 0.01°。"},
+  {"d": 4, "q": "增大微分系数 K_d 通常会使倒立摆：", "o": ["稳态误差增大", "必然失稳", "阻尼增大、超调减小", "响应无变化"], "a": 2, "e": "K_d 提供阻尼，抑制振荡，但过大对噪声敏感。"},
+  {"d": 4, "q": "遗传算法整定 PID 时，目标函数一般包含：", "o": ["仅超调量", "仅稳态误差", "与性能无关", "超调、调节时间与稳态误差"], "a": 3, "e": "适应度函数综合多项性能指标，搜索折中最优解。"},
+  {"d": 4, "q": "AI 给出的 PID 整定结果应：", "o": ["经工程判断后再采纳", "直接采用无需验证", "一定优于人工", "忽略执行器约束"], "a": 0, "e": "AI 结果可能冲击大、执行器易饱和，需结合工程实际判断。"},
+  {"d": 4, "q": "在随堂测试中，自评成绩占总评的比例是：", "o": ["20%", "40%", "50%", "60%"], "a": 1, "e": "本平台总评由自评 40% 与测试 60% 合成。"},
+  {"d": 4, "q": "在随堂测试中，答题成绩占总评的比例是：", "o": ["20%", "40%", "60%", "50%"], "a": 2, "e": "测试成绩占 60%，自评占 40%。"},
+  {"d": 4, "q": "在控制工程实验中，用 MATLAB 或浏览器仿真进行对比的主要价值是：", "o": ["完全替代理论推导", "只用于画漂亮图形", "避免所有实验误差", "低成本反复验证理论模型与参数影响"], "a": 3, "e": "仿真可低成本反复验证，但不能完全替代理论分析与实物实验。"}
+];
+let selfDone=false,testDone=false,selfScores=[60,60,60,60,60],quizQ=[],quizDetail=[],testScores=[0,0,0,0,0];
+
+function shuffleArr(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
+function resetQuiz(){
+  selfDone=false;testDone=false;selfScores=[60,60,60,60,60];quizQ=[];quizDetail=[];testScores=[0,0,0,0,0];
+  document.getElementById('m6-self').innerHTML='';
+  document.getElementById('m6-quiz').innerHTML='';
+  document.getElementById('m6-report').innerHTML='<div class="hint">请完成左侧自评与测试，系统将自动合成成绩。</div>';
+  const bs=document.getElementById('btn-self'),bt=document.getElementById('btn-test');
+  if(bs)bs.className='btn ghost';if(bt)bt.className='btn ghost';
+  drawRadar(null);drawDimBars(null);
+}
+function startSelf(){
+  const box=document.getElementById('m6-self');
+  box.innerHTML='<h3 style="margin-top:14px">五维自评（拖动打分）</h3>'+DIMS.map((d,i)=>
+    '<div class="field"><label>'+d+' = <span class="val" id="sv'+i+'">60</span> 分</label>'+
+    '<input type="range" id="self'+i+'" min="0" max="100" step="5" value="60" oninput="document.getElementById(\'sv'+i+'\').textContent=this.value"></div>').join('')+
+    '<button class="btn sm" onclick="submitSelf()">提交自评</button>';
+}
+function submitSelf(){
+  selfScores=DIMS.map((_,i)=>parseInt(document.getElementById('self'+i).value));
+  selfDone=true;
+  document.getElementById('btn-self').className='btn';
+  document.getElementById('m6-self').insertAdjacentHTML('beforeend','<div class="status-line ok">✓ 自评已提交：'+selfScores.map((v,i)=>DIMS[i]+' '+v).join('，')+'</div>');
+  maybeFinalize();
+}
+function startTest(){
+  // 五维各随机抽2题（从该维20题库中不放回），再整体打乱顺序
+  let picked=[];
+  for(let d=0;d<5;d++){
+    const pool=BANK.filter(q=>q.d===d);
+    picked=picked.concat(shuffleArr(pool).slice(0,2));
+  }
+  quizQ=shuffleArr(picked);quizDetail=[];testDone=false;
+  document.getElementById('btn-test').className='btn ghost';
+  resetReport();
+  let html='<h3 style="margin-top:14px">随堂测试（10 题 · 每题 10 分）</h3>';
+  quizQ.forEach((q,i)=>{
+    html+='<div style="padding:9px 0;border-bottom:1px solid var(--border)"><div style="font-size:12px;line-height:1.6"><b>'+(i+1)+'.</b> <span class="tag g" style="font-size:10px">'+DIMS[q.d]+'</span> '+q.q+'</div>'+
+      '<div style="margin-top:6px">'+q.o.map((op,j)=>'<label style="display:inline-flex;align-items:center;gap:5px;margin:3px 14px 3px 0;font-size:12px;cursor:pointer"><input type="radio" name="q'+i+'" value="'+j+'"> '+String.fromCharCode(65+j)+'. '+op+'</label>').join('')+'</div></div>';
+  });
+  html+='<button class="btn sm" style="margin-top:12px" onclick="submitQuiz()">交卷</button>';
+  document.getElementById('m6-quiz').innerHTML=html;
+}
+function resetReport(){document.getElementById('m6-report').innerHTML='<div class="hint">完成自评与测试后自动生成综合成绩。</div>';drawRadar(null);drawDimBars(null)}
+function submitQuiz(){
+  let answered=0,correct=0;
+  testScores=[0,0,0,0,0];const cnt=[0,0,0,0,0];quizDetail=[];
+  quizQ.forEach((q,i)=>{
+    const sel=document.querySelector('input[name="q'+i+'"]:checked');
+    const ok=sel&&parseInt(sel.value)===q.a;
+    if(sel)answered++;if(ok)correct++;
+    cnt[q.d]++;if(ok)testScores[q.d]++;
+    quizDetail.push({i,q,ok,sel:sel?parseInt(sel.value):-1});
+  });
+  if(answered<quizQ.length){document.getElementById('m6-report').innerHTML='<div class="status-line bad">还有 '+(quizQ.length-answered)+' 题未作答。</div>';return}
+  testScores=testScores.map((v,i)=>v/cnt[i]*100);
+  testDone=true;
+  document.getElementById('btn-test').className='btn';
+  maybeFinalize();
+}
+function maybeFinalize(){
+  if(!selfDone||!testDone)return;
+  const finalScores=selfScores.map((v,i)=>v*0.4+testScores[i]*0.6);
+  const total=finalScores.reduce((a,b)=>a+b,0)/5;
+  const gr=gradeOf(total/100);
+  drawRadar(finalScores.map(v=>v/100));drawDimBars(finalScores.map(v=>v/100));
+  const weak=finalScores.map((v,i)=>({v,i})).filter(x=>x.v<70).sort((a,b)=>a.v-b.v);
+  let advice='<div class="hint" style="color:#2e8b57">各维度表现均衡，建议进入综合设计任务，尝试用 AI 整定解决新的被控对象。</div>';
+  if(weak.length){
+    advice='<div class="note"><b>薄弱维度诊断：</b>'+weak.map(w=>DIMS[w.i]+'（综合 '+finalScores[w.i].toFixed(0)+' 分）').join('、')+
+      '<br>建议回看：'+weak.map(w=>REVIEW[w.i]).join('；')+'</div>';
+  }
+  const selfAvg=selfScores.reduce((a,b)=>a+b,0)/5,testAvg=testScores.reduce((a,b)=>a+b,0)/5;
+  document.getElementById('m6-report').innerHTML=
+    '<div style="text-align:center;padding:10px;background:var(--primary-light);border-radius:8px">综合成绩 <span class="tag '+gr.c+'" style="font-size:14px">'+gr.t+'</span> <b style="font-size:26px;color:var(--primary-dark)"> '+total.toFixed(1)+'</b> <span style="color:var(--muted)">/ 100 分</span>'+
+    '<div style="font-size:11px;color:var(--muted);margin-top:4px">自评 '+selfAvg.toFixed(0)+'×40% ＋ 测试 '+testAvg.toFixed(0)+'×60%</div></div>'+
+    '<table><tr><th>能力维度</th><th>自评</th><th>测试</th><th>综合</th><th>判定</th></tr>'+
+    DIMS.map((d,i)=>{const g=gradeOf(finalScores[i]/100);return'<tr><td class="left">'+d+'</td><td>'+selfScores[i]+'</td><td>'+testScores[i].toFixed(0)+'</td><td><b>'+finalScores[i].toFixed(0)+'</b></td><td><span class="tag '+g.c+'">'+g.t+'</span></td></tr>'}).join('')+'</table>'+advice+
+    '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12px;color:var(--primary)">查看逐题正误与解析</summary>'+
+    quizDetail.map(x=>'<div style="font-size:11px;padding:6px 0;border-bottom:1px dashed var(--border);text-align:left"><b>'+(x.i+1)+'.</b> <span class="tag '+(x.ok?'g':'r')+'">'+(x.ok?'正确':'错误')+'</span> 你的答案：'+(x.sel<0?'未答':String.fromCharCode(65+x.sel))+' · 正确答案：'+String.fromCharCode(65+x.q.a)+'<br><span style="color:var(--muted)">'+x.q.e+'</span></div>').join('')+'</details>';
+}
+function gradeOf(s){return s>=.9?{t:'优秀',c:'g'}:s>=.7?{t:'良好',c:'y'}:s>=.6?{t:'合格',c:'y'}:{t:'不合格',c:'r'}}
+function drawRadar(scores){
+  const svg=document.getElementById('m6-radar'),W=400,H=340,cx=200,cy=165,R=110;
+  let o='<rect width="'+W+'" height="'+H+'" fill="#fff"/>';
+  for(let k=5;k>=1;k--){const r=R*k/5,pts=[];for(let i=0;i<5;i++){const a=-Math.PI/2+2*Math.PI*i/5;pts.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}o+='<polygon points="'+pts.join(' ')+'" fill="'+(k%2?'#f4f8fc':'#fff')+'" stroke="#d6e2ee"/>'}
+  for(let i=0;i<5;i++){const a=-Math.PI/2+2*Math.PI*i/5;o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R*Math.cos(a))+'" y2="'+(cy+R*Math.sin(a))+'" stroke="#d6e2ee"/>';o+='<text x="'+(cx+(R+24)*Math.cos(a))+'" y="'+(cy+(R+24)*Math.sin(a)+4)+'" text-anchor="middle" font-size="11" fill="#5b6b7c">'+DIMS[i]+'</text>'}
+  if(scores){const pts=scores.map((v,i)=>{const a=-Math.PI/2+2*Math.PI*i/5,r=R*v;return(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)});o+='<polygon points="'+pts.join(' ')+'" fill="#e07b39" fill-opacity="0.35" stroke="#e07b39" stroke-width="2"/>';scores.forEach((v,i)=>{const a=-Math.PI/2+2*Math.PI*i/5;o+='<circle cx="'+(cx+R*v*Math.cos(a))+'" cy="'+(cy+R*v*Math.sin(a))+'" r="4" fill="#e07b39"/>'})}
+  o+='<text x="200" y="320" text-anchor="middle" font-size="11" fill="#5b6b7c">'+(scores?'自评40%+测试60% 五维能力画像':'完成自评与测试后生成画像')+'</text>';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=o;
+}
+function drawDimBars(scores){
+  const svg=document.getElementById('m6-chart'),W=400,H=340;
+  let o='<rect width="'+W+'" height="'+H+'" fill="#fff"/>';
+  DIMS.forEach((d,i)=>{
+    const y=25+i*58,v=scores?scores[i]:0;
+    o+='<text x="88" y="'+(y+15)+'" text-anchor="end" font-size="11" fill="#5b6b7c">'+d+'</text>';
+    o+='<rect x="98" y="'+y+'" width="240" height="24" fill="#f4f8fc" rx="3"/>';
+    if(scores)o+='<rect x="98" y="'+y+'" width="'+(240*v)+'" height="24" fill="'+(v>=.9?'#2e8b57':v>=.7?'#1e5a96':v>=.6?'#d68910':'#c0392b')+'" opacity="0.85" rx="3"/>';
+    o+='<text x="340" y="'+(y+17)+'" font-size="11" fill="#5b6b7c">'+(scores?(v*100).toFixed(0)+'%':'—')+'</text>';
+  });
+  o+='<text x="200" y="325" text-anchor="middle" font-size="11" fill="#5b6b7c">'+(scores?'综合分（自评40%+测试60%）':'完成自评与测试后生成')+'</text>';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=o;
+}
+/* ============ 导航与初始化 ============ */
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');document.getElementById(b.dataset.t).classList.add('active');
+  if(b.dataset.t==='m3')renderM3();if(b.dataset.t==='m4')renderM4();if(b.dataset.t==='m6')resetQuiz();
+}));
+function init(){
+  renderM1();renderM2();renderM3();renderM4();
+  setMode('intro', document.querySelector('.mode-tab'));
+  drawPlot('m5-ga',[],{w:700,h:180,xLabel:'遗传代数',yLabel:'最优目标 J',xmin:1,xmax:40,xTicks:[1,10,20,30,40],xDigits:0,ymin:0,ymax:1});
+  resetQuiz();
+}
+init();
+</script>
+</body>
+</html>
